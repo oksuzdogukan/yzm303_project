@@ -1,0 +1,30 @@
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1f2933;
+  background: #f7f9fc;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #d9dfe7;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.status-up {
+  color: #24724a;
+}
+
+.status-down {
+  color: #b54a3a;
+}
