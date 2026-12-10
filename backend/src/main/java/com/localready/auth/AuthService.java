@@ -18,14 +18,17 @@ public class AuthService {
     private final UserRepository users;
     private final OrganizationRepository organizations;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     // Dependencies come through the constructor (DIP), not created with "new".
     public AuthService(UserRepository users,
                        OrganizationRepository organizations,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       JwtService jwtService) {
         this.users = users;
         this.organizations = organizations;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Transactional
@@ -53,5 +56,20 @@ public class AuthService {
                 request.role(), organization));
 
         return UserResponse.from(user);
+    }
+
+    @Transactional(readOnly = true)
+    public LoginResponse login(LoginRequest request) {
+        String email = request.email().trim().toLowerCase();
+
+        // Same message for "no such user" and "wrong password", so an attacker
+        // cannot find out which e-mail addresses are registered.
+        User user = users.findByEmail(email)
+                .filter(User::isEnabled)
+                .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+
+        return LoginResponse.bearer(jwtService.generateToken(user), UserResponse.from(user));
     }
 }
