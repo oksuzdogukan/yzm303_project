@@ -4,7 +4,7 @@ import java.util.Objects;
 
 /**
  * Final verdict of an assessment and a one-line summary the supplier and buyer can read,
- * e.g. "UYGUN DEĞİL: 1 zorunlu kriter karşılanmadı".
+ * e.g. "NOT QUALIFIED: 1 mandatory criterion not met".
  */
 public record Decision(boolean qualified, String summary) {
 

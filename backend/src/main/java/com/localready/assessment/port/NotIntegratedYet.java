@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 import com.localready.evaluation.RequirementSpec;
 import com.localready.evaluation.policy.DecisionPolicy;
@@ -22,6 +23,7 @@ import com.localready.evaluation.policy.DecisionPolicy;
  * </ul>
  */
 @Configuration
+@Profile("!dev")   // in the dev profile, com.localready.dev provides fakes instead
 class NotIntegratedYet {
 
     @Bean

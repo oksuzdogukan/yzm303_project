@@ -10,19 +10,19 @@ export default function HomePage() {
   }, [])
 
   return (
-    <main className="page">
+    <>
       <h1>LocalReady</h1>
-      <p>Yerel Tedarikçi Yeterlilik Platformu</p>
+      <p>Local Supplier Qualification Platform</p>
       <section className="card">
-        <h2>Backend bağlantısı</h2>
-        {error && <p className="status status-down">Bağlanılamadı: {error}</p>}
-        {!error && !health && <p className="status">Kontrol ediliyor…</p>}
+        <h2>Backend connection</h2>
+        {error && <p className="status status-down">Cannot connect: {error}</p>}
+        {!error && !health && <p className="status">Checking…</p>}
         {health && (
           <p className="status status-up">
             {health.service}: {health.status} ({health.time})
           </p>
         )}
       </section>
-    </main>
+    </>
   )
 }

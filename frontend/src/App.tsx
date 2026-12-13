@@ -1,5 +1,26 @@
+import { BrowserRouter, Route, Routes } from 'react-router'
+import Layout from './components/Layout'
+import RequireLogin from './components/RequireLogin'
 import HomePage from './pages/HomePage'
+import AssessmentDetailPage from './pages/assessments/AssessmentDetailPage'
+import AssessmentListPage from './pages/assessments/AssessmentListPage'
+import ComparePage from './pages/search/ComparePage'
+import SupplierSearchPage from './pages/search/SupplierSearchPage'
 
+/** All pages and their URLs. Each module adds its own routes here (e.g. /login, /documents). */
 export default function App() {
-  return <HomePage />
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<HomePage />} />
+          <Route path="assessments" element={<RequireLogin><AssessmentListPage /></RequireLogin>} />
+          <Route path="assessments/:id" element={<RequireLogin><AssessmentDetailPage /></RequireLogin>} />
+          <Route path="suppliers" element={<RequireLogin><SupplierSearchPage /></RequireLogin>} />
+          <Route path="suppliers/compare" element={<RequireLogin><ComparePage /></RequireLogin>} />
+          <Route path="*" element={<p>Page not found.</p>} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  )
 }

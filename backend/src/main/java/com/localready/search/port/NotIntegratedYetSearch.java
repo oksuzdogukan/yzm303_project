@@ -5,12 +5,14 @@ import java.util.Optional;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 /**
  * Temporary stand-in until the organization module is merged. Fails loudly (HTTP 501).
  * Organization module (Berivan): add a {@link SupplierDirectory} bean, then delete this class.
  */
 @Configuration
+@Profile("!dev")   // in the dev profile, com.localready.dev provides fakes instead
 class NotIntegratedYetSearch {
 
     @Bean
