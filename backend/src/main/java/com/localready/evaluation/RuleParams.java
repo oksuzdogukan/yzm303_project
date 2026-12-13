@@ -23,17 +23,39 @@ public final class RuleParams {
         this.values = values;
     }
 
-    /** Copies the given map; later changes to the original do not affect this object. */
+    /**
+     * Deep-copies the given map: nested lists and maps are copied too and made unmodifiable.
+     * Later changes to the original, e.g. while editing a draft copied from a published
+     * criteria version, never reach this object.
+     */
     public static RuleParams of(Map<String, ?> values) {
         Objects.requireNonNull(values, "values");
-        return new RuleParams(Collections.unmodifiableMap(new LinkedHashMap<>(values)));
+        Map<String, Object> copy = new LinkedHashMap<>();
+        values.forEach((key, value) -> copy.put(key, deepCopy(value)));
+        return new RuleParams(Collections.unmodifiableMap(copy));
+    }
+
+    /** Lists and maps are copied all the way down; text, numbers and booleans are immutable already. */
+    private static Object deepCopy(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            Map<Object, Object> copy = new LinkedHashMap<>();
+            map.forEach((key, element) -> copy.put(key, deepCopy(element)));
+            return Collections.unmodifiableMap(copy);
+        }
+        if (value instanceof List<?> list) {
+            // Not List.copyOf: it rejects null elements, which requireStringList reports more clearly.
+            List<Object> copy = new ArrayList<>(list.size());
+            list.forEach(element -> copy.add(deepCopy(element)));
+            return Collections.unmodifiableList(copy);
+        }
+        return value;
     }
 
     public static RuleParams empty() {
         return of(Map.of());
     }
 
-    /** Raw values, e.g. to write them back to the database. Unmodifiable. */
+    /** Raw values, e.g. to write them back to the database. Unmodifiable, nested values included. */
     public Map<String, Object> asMap() {
         return values;
     }
