@@ -20,6 +20,21 @@ import com.localready.evaluation.CriterionResult;
 import com.localready.evaluation.RequirementResult;
 import com.localready.evaluation.ResultStatus;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+
 /**
  * A supplier's application against one criteria set version, and the reviewer's work on it.
  *
@@ -31,6 +46,8 @@ import com.localready.evaluation.ResultStatus;
  * <p>If the State pattern is covered in class later, each status can become its own class
  * with the same transitions; callers would not change.
  */
+@Entity
+@Table(name = "assessment")
 public class Assessment {
 
     /** Allowed transitions: current status -> statuses it may move to. Same as the state diagram. */
@@ -43,13 +60,32 @@ public class Assessment {
             SUSPENDED, Set.of(IN_REVIEW),
             NOT_QUALIFIED, Set.of());
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private final long supplierId;
-    private final long criteriaVersionId;   // the version is frozen; a new version never changes this assessment
+
+    /** Optimistic locking: two reviewers saving the same assessment at once -> the second one fails. */
+    @Version
+    private long version;
+
+    // Plain ids, not @ManyToOne: other modules' entities stay out of this class.
+    // Not final because JPA needs a no-arg constructor; still no setters.
+    private long supplierId;
+    private long criteriaVersionId;   // the version is frozen; a new version never changes this assessment
+
+    @Enumerated(EnumType.STRING)
     private AssessmentStatus status = DRAFT;
 
-    private final List<AssessmentCriterion> criteria = new ArrayList<>();
-    private final List<DocumentSnapshot> documentSnapshot = new ArrayList<>();
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "assessment_id", nullable = false)
+    @OrderColumn(name = "position")
+    private List<AssessmentCriterion> criteria = new ArrayList<>();
+
+    @ElementCollection
+    @CollectionTable(name = "assessment_document_snapshot", joinColumns = @JoinColumn(name = "assessment_id"))
+    @OrderColumn(name = "position")
+    private List<DocumentSnapshot> documentSnapshot = new ArrayList<>();
+
     private Instant evaluatedAt;
 
     private String changeRequestNote;
@@ -57,6 +93,10 @@ public class Assessment {
     private String decisionSummary;
     private Instant decidedAt;
     private String suspendReason;
+
+    /** For JPA only. */
+    protected Assessment() {
+    }
 
     private Assessment(long supplierId, long criteriaVersionId) {
         this.supplierId = supplierId;
