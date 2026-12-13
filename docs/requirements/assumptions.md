@@ -1,0 +1,60 @@
+# Rule engine assumptions
+
+These are the assumptions we made so we could build the rule engine before the site visit. Each one comes either from the project guide or is our own decision, and the table says which. After the visit, update the status of every row:
+
+- **Open:** not checked yet.
+- **Confirmed:** the visit confirmed it; add the finding number (F-x) as its source.
+- **Changed (F-x):** the visit said something else. Update the requirement and the code, and put the finding number in the commit message, e.g. `feat(evaluation): ... (finding F-3)`.
+
+Findings come from the site visit report. Do not invent findings.
+
+## Document criteria (`DOCUMENT_VALID`)
+
+| ID | Assumption | Source | In code | Status |
+|---|---|---|---|---|
+| A-1 | The point at which a document stops being good enough depends on the criterion: the buyer sets `minRemainingDays` on each one (30 in the guide's example). Exactly 30 days before expiry the document still qualifies; 29 days before, it does not. | Guide §3.1, FR-04 | `DocumentFact.isValidFor` | Open |
+| A-2 | A document is still valid on its expiry date (MET when `minRemainingDays = 0`). | Our decision | `DocumentFact.isValidFor` | Open |
+| A-3 | If any one of the alternative documents (e.g. ISO 45001 or OHSAS 18001) is valid, the criterion is met. If several are valid, the reason names the one that expires last. | Guide §3.1, §15.2 | `EvaluationContext.findValidDocument` | Open |
+| A-4 | A document without an expiry date is valid indefinitely. | Our decision | `DocumentFact.isValidFor` | Open |
+| A-5 | A document that was never uploaded counts as MISSING, not NOT_MET, and the supplier is told what to upload. | Guide §6.1 (LSP), §3.2 | `DocumentValidEvaluator` | Open |
+
+## Experience criterion (`MIN_EXPERIENCE_YEARS`)
+
+| ID | Assumption | Source | In code | Status |
+|---|---|---|---|---|
+| A-6 | Experience is a single number of years in the supplier's profile. How it is worked out (from the founding year or as declared) is decided in the profile module. | Guide §3.2 ("8 years in the profile") | `EvaluationContext.experienceYears` | Open |
+| A-7 | No experience in the profile gives MISSING, which the supplier can fix. Too few years gives NOT_MET, and there is no action to ask of the supplier. | Our decision | `MinExperienceEvaluator` | Open |
+
+## Manual criterion (`MANUAL_CHECK`)
+
+| ID | Assumption | Source | In code | Status |
+|---|---|---|---|---|
+| A-8 | The system does not judge a manual criterion; it stays PENDING_REVIEW until a reviewer decides. | Guide §3.1, Figure 2 | `ManualCheckEvaluator` | Open |
+
+## Reason texts
+
+| ID | Assumption | Source | In code | Status |
+|---|---|---|---|---|
+| A-9 | Reasons use the document type code (`ISO_9001`). The display name ("ISO 9001") will come from the document type catalog later. | Our decision | `DocumentValidEvaluator` | Open |
+| A-10 | Dates in reasons use ISO format (2027-08-14). Day counts are calendar days, and "today" comes from the server clock (`Clock`). | Our decision, NFR-06 | `DocumentValidEvaluator`, `EvaluationContext` | Open |
+
+## Decision policy (to be coded in step 3)
+
+| ID | Assumption | Source | In code | Status |
+|---|---|---|---|---|
+| A-11 | If any mandatory criterion is not met or missing, the decision is NOT QUALIFIED; there is no conditional approval. | Guide §3.2 (`StrictDecisionPolicy`) | Not yet | Open |
+| A-12 | An optional criterion does not change the decision; it only lowers the comparison score. | Guide §3.2 | Not yet | Open |
+| A-13 | If a mandatory manual criterion is still under review, the decision is pending review too. | Our decision | Not yet | Open |
+
+## Questions for the site visit
+
+Add these to the site visit question list. Each one checks one or more of the assumptions above.
+
+1. How many days before a document expires do you stop accepting the supplier? Does it depend on the document type? (A-1, A-2)
+2. Do you accept alternative documents for the same requirement? Which ones? (A-3)
+3. Are there document types that never expire? (A-4)
+4. How do you measure a company's experience: founding year, years in the sector, or reference projects? (A-6, A-7)
+5. Which requirements need a person to judge them, and which could be checked automatically? (A-8)
+6. If a mandatory requirement is missing, do you reject the supplier or approve them on conditions? (A-11)
+7. Do optional requirements affect the decision, or only how you rank suppliers? (A-12)
+8. How often, and for what reasons, does a reviewer change an automatic result? (A-8, A-13)
