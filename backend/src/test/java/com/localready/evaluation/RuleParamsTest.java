@@ -98,6 +98,50 @@ class RuleParamsTest {
     }
 
     @Test
+    void nestedListsAreCopiedToo() {
+        List<String> types = new ArrayList<>(List.of("ISO_45001"));
+        RuleParams params = RuleParams.of(Map.of("documentTypes", types));
+
+        types.add("OHSAS_18001");
+
+        assertThat(params.requireStringList("documentTypes")).containsExactly("ISO_45001");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void nestedListCannotBeChangedThroughAsMap() {
+        RuleParams params = RuleParams.of(Map.of("documentTypes", new ArrayList<>(List.of("ISO_9001"))));
+
+        List<Object> nested = (List<Object>) params.asMap().get("documentTypes");
+
+        assertThatThrownBy(() -> nested.add("ISO_14001")).isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void mapsInsideListsAreCopiedToo() {
+        Map<String, Object> inner = new HashMap<>(Map.of("code", "ISO_9001"));
+        RuleParams params = RuleParams.of(Map.of("items", new ArrayList<>(List.of(inner))));
+
+        inner.put("code", "CHANGED");
+
+        Map<String, Object> copied = (Map<String, Object>) ((List<Object>) params.asMap().get("items")).get(0);
+        assertThat(copied).containsEntry("code", "ISO_9001");
+        assertThatThrownBy(() -> copied.put("code", "X")).isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void nullInsideAListIsKeptAndRejectedOnRead() {
+        List<String> types = new ArrayList<>();
+        types.add("ISO_9001");
+        types.add(null);
+        RuleParams params = RuleParams.of(Map.of("documentTypes", types));
+
+        assertThatThrownBy(() -> params.requireStringList("documentTypes"))
+                .isInstanceOf(InvalidRuleParamsException.class);
+    }
+
+    @Test
     void equalWhenSameValues() {
         assertThat(RuleParams.of(Map.of("years", 5))).isEqualTo(RuleParams.of(Map.of("years", 5)));
     }
