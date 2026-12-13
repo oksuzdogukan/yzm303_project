@@ -1,0 +1,44 @@
+@startuml
+hide circle
+skinparam linetype ortho
+entity criteria_sets {
+ * id : BIGINT <<PK>>
+ --
+ * buyer_organization_id : BIGINT
+ * name : VARCHAR(200)
+ * description : TEXT
+ * archived : BOOLEAN
+}
+entity criteria_set_versions {
+ * id : BIGINT <<PK>>
+ --
+ * criteria_set_id : BIGINT <<FK>>
+ * version_number : INTEGER
+ * status : VARCHAR(16)
+ * created_at : TIMESTAMPTZ
+ published_at : TIMESTAMPTZ
+}
+entity criteria_requirements {
+ * id : BIGINT <<PK>>
+ --
+ * criteria_version_id : BIGINT <<FK>>
+ * name : VARCHAR(200)
+ * description : TEXT
+ * rule_type : VARCHAR(64)
+ * params : JSONB
+ * mandatory : BOOLEAN
+ * weight : INTEGER
+ * display_order : INTEGER
+}
+criteria_sets ||--|{ criteria_set_versions
+criteria_set_versions ||--o{ criteria_requirements
+note right of criteria_sets
+ Organization ID is a logical reference.
+ Cross-module FK deferred.
+ Initial draft created by service.
+end note
+note right of criteria_set_versions
+ Unique (set, version_number)
+ Partial unique index: one DRAFT per set
+end note
+@enduml

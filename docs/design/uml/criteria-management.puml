@@ -62,6 +62,7 @@ interface CriteriaVersionRepository <<repository>>
 class CriteriaVersionProviderImpl <<adapter>> {
  + requirementsOf(versionId: long): List<RequirementSpec>
  + ownerOrganizationOf(versionId: long): long
+ + isAvailableForNewApplication(versionId: long): boolean
 }
 class RequirementCheckerImpl <<adapter>> {
  + check(spec: RequirementSpec, ctx: EvaluationContext): RequirementResult
