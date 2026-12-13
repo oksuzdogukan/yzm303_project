@@ -17,12 +17,12 @@ class RuleParamsTest {
         RuleParams params = RuleParams.of(Map.of(
                 "minRemainingDays", 30,
                 "years", 5L,
-                "guidance", "  Son 3 yılda en az 2 benzer proje ",
+                "guidance", "  At least 2 similar projects in the last 3 years ",
                 "documentTypes", List.of("ISO_45001", "OHSAS_18001")));
 
         assertThat(params.requireInt("minRemainingDays")).isEqualTo(30);
         assertThat(params.requireNonNegativeInt("years")).isEqualTo(5);
-        assertThat(params.requireString("guidance")).isEqualTo("Son 3 yılda en az 2 benzer proje");
+        assertThat(params.requireString("guidance")).isEqualTo("At least 2 similar projects in the last 3 years");
         assertThat(params.requireStringList("documentTypes")).containsExactly("ISO_45001", "OHSAS_18001");
     }
 
@@ -31,7 +31,7 @@ class RuleParamsTest {
         assertThatThrownBy(() -> RuleParams.empty().requireInt("minRemainingDays"))
                 .isInstanceOf(InvalidRuleParamsException.class)
                 .hasMessageContaining("minRemainingDays")
-                .hasMessageContaining("eksik");
+                .hasMessageContaining("is missing");
     }
 
     @Test
@@ -41,7 +41,7 @@ class RuleParamsTest {
 
         assertThatThrownBy(() -> RuleParams.of(values).requireInt("years"))
                 .isInstanceOf(InvalidRuleParamsException.class)
-                .hasMessageContaining("eksik");
+                .hasMessageContaining("is missing");
     }
 
     @Test
@@ -62,7 +62,7 @@ class RuleParamsTest {
     void rejectsNegativeWhereNotAllowed() {
         assertThatThrownBy(() -> RuleParams.of(Map.of("years", -1)).requireNonNegativeInt("years"))
                 .isInstanceOf(InvalidRuleParamsException.class)
-                .hasMessageContaining("negatif");
+                .hasMessageContaining("must not be negative");
     }
 
     @Test

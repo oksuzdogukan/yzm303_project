@@ -12,7 +12,7 @@ public interface RequirementSpec {
     /** Database id, or {@code null} for a criterion that is not saved yet. */
     Long id();
 
-    /** Name shown to users, e.g. "ISO 9001 geçerli olmalı". */
+    /** Name shown to users, e.g. "ISO 9001 must be valid". */
     String name();
 
     RuleType ruleType();

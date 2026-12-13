@@ -18,7 +18,7 @@ public record RequirementResult(ResultStatus status, String reason, String requi
     public RequirementResult {
         Objects.requireNonNull(status, "status");
         if (reason == null || reason.isBlank()) {
-            throw new IllegalArgumentException("Her sonuç bir gerekçe taşımalı");
+            throw new IllegalArgumentException("Every result must carry a reason");
         }
         if (requiredAction != null && requiredAction.isBlank()) {
             requiredAction = null;
