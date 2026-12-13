@@ -104,6 +104,6 @@ class ConcreteCreatorsTest {
         var result = new DocumentValidCreator().check(requirement, ctx);
 
         assertThat(result.status()).isEqualTo(ResultStatus.MET);
-        assertThat(result.reason()).isEqualTo("Valid: ISO_9001, expires 2027-08-14");
+        assertThat(result.reason()).isEqualTo("Valid: ISO_9001, expires 14/08/2027");
     }
 }

@@ -36,7 +36,7 @@ Findings come from the site visit report. Do not invent findings.
 | ID | Assumption | Source | In code | Status |
 |---|---|---|---|---|
 | A-9 | Reasons use the document type code (`ISO_9001`). The display name ("ISO 9001") will come from the document type catalog later. | Our decision | `DocumentValidEvaluator` | Open |
-| A-10 | Dates in reasons use ISO format (2027-08-14). Day counts are calendar days, and "today" comes from the server clock (`Clock`). | Our decision, NFR-06 | `DocumentValidEvaluator`, `EvaluationContext` | Open |
+| A-10 | Dates in reasons use the same format as the UI (14/08/2027). Day counts are calendar days, and "today" comes from the server clock (`Clock`). | Our decision (matches `formatDate` in the frontend), NFR-06 | `DocumentValidEvaluator`, `EvaluationContext` | Open |
 
 ## Decision policy (to be coded in step 3)
 

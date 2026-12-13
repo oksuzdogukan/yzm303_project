@@ -38,7 +38,7 @@ class DocumentValidEvaluatorTest {
         RequirementResult result = ISO_9001_30_DAYS.evaluate(contextWith(doc("ISO_9001", TODAY.plusDays(90))));
 
         assertThat(result.status()).isEqualTo(ResultStatus.MET);
-        assertThat(result.reason()).isEqualTo("Valid: ISO_9001, expires 2027-03-12");
+        assertThat(result.reason()).isEqualTo("Valid: ISO_9001, expires 12/03/2027");
         assertThat(result.requiredAction()).isNull();
     }
 
@@ -49,7 +49,7 @@ class DocumentValidEvaluatorTest {
 
         assertThat(result.status()).isEqualTo(ResultStatus.NOT_MET);
         assertThat(result.reason())
-                .isEqualTo("ISO_9001 expires on 2027-01-10, 29 days left; at least 30 required");
+                .isEqualTo("ISO_9001 expires on 10/01/2027, 29 days left; at least 30 required");
         assertThat(result.requiredAction())
                 .isEqualTo("Upload a valid ISO_9001 document with at least 30 days until expiry");
     }
@@ -78,7 +78,7 @@ class DocumentValidEvaluatorTest {
         RequirementResult result = HEALTH_AND_SAFETY.evaluate(contextWith(doc("OHSAS_18001", TODAY.plusDays(10))));
 
         assertThat(result.status()).isEqualTo(ResultStatus.MET);
-        assertThat(result.reason()).isEqualTo("Valid: OHSAS_18001, expires 2026-12-22");
+        assertThat(result.reason()).isEqualTo("Valid: OHSAS_18001, expires 22/12/2026");
     }
 
     @Test
@@ -88,7 +88,7 @@ class DocumentValidEvaluatorTest {
                 contextWith(doc("OHSAS_18001", LocalDate.parse("2026-10-01"))));
 
         assertThat(result.status()).isEqualTo(ResultStatus.NOT_MET);
-        assertThat(result.reason()).isEqualTo("ISO_45001 not uploaded; OHSAS_18001 expired on 2026-10-01");
+        assertThat(result.reason()).isEqualTo("ISO_45001 not uploaded; OHSAS_18001 expired on 01/10/2026");
         assertThat(result.requiredAction()).isEqualTo("Upload a valid ISO_45001 or OHSAS_18001 document");
     }
 
@@ -99,7 +99,7 @@ class DocumentValidEvaluatorTest {
                 doc("ISO_9001", LocalDate.parse("2025-05-01")),
                 doc("ISO_9001", TODAY.minusDays(1))));
 
-        assertThat(result.reason()).isEqualTo("ISO_9001 expired on 2026-12-11");
+        assertThat(result.reason()).isEqualTo("ISO_9001 expired on 11/12/2026");
     }
 
     @Test

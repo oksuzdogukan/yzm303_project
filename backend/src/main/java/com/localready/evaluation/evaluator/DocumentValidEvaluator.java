@@ -1,6 +1,7 @@
 package com.localready.evaluation.evaluator;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -22,9 +23,11 @@ import com.localready.evaluation.RequirementResult;
  *   <li>MISSING: no document of these types was uploaded. A result, not an exception (LSP).</li>
  * </ul>
  *
- * <p>Dates in reasons use ISO format (yyyy-MM-dd), which reads the same in every locale.
+ * <p>Dates in reasons use the UI's format (dd/MM/yyyy, see {@code formatDate} in frontend/src/labels.ts).
  */
 public final class DocumentValidEvaluator implements RequirementEvaluator {
+
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final List<String> documentTypes;
     private final int minRemainingDays;
@@ -40,7 +43,7 @@ public final class DocumentValidEvaluator implements RequirementEvaluator {
         Optional<DocumentFact> valid = ctx.findValidDocument(documentTypes, minRemainingDays);
         if (valid.isPresent()) {
             DocumentFact document = valid.get();
-            String expiry = document.expires() ? "expires " + document.expiryDate() : "no expiry date";
+            String expiry = document.expires() ? "expires " + DATE.format(document.expiryDate()) : "no expiry date";
             return RequirementResult.met("Valid: " + document.typeCode() + ", " + expiry);
         }
         if (ctx.hasAnyDocument(documentTypes)) {
@@ -49,7 +52,7 @@ public final class DocumentValidEvaluator implements RequirementEvaluator {
         return RequirementResult.missing("No document uploaded: " + typesText(), requiredAction());
     }
 
-    /** One part per listed type, e.g. "ISO_45001 not uploaded; OHSAS_18001 expired on 2026-10-01". */
+    /** One part per listed type, e.g. "ISO_45001 not uploaded; OHSAS_18001 expired on 01/10/2026". */
     private String whyNoneQualifies(EvaluationContext ctx) {
         List<String> parts = new ArrayList<>();
         for (String type : documentTypes) {
@@ -65,9 +68,9 @@ public final class DocumentValidEvaluator implements RequirementEvaluator {
     private String describe(DocumentFact document, LocalDate today) {
         long remaining = document.remainingDays(today);
         if (remaining < 0) {
-            return document.typeCode() + " expired on " + document.expiryDate();
+            return document.typeCode() + " expired on " + DATE.format(document.expiryDate());
         }
-        return document.typeCode() + " expires on " + document.expiryDate() + ", " + remaining
+        return document.typeCode() + " expires on " + DATE.format(document.expiryDate()) + ", " + remaining
                 + " days left; at least " + minRemainingDays + " required";
     }
 
