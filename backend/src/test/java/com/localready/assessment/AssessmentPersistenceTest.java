@@ -62,6 +62,7 @@ class AssessmentPersistenceTest {
                 LocalDate.of(2024, 8, 14), LocalDate.of(2027, 8, 14), "abc123");
         when(criteria.requirementsOf(anyLong())).thenReturn(requirements);
         when(criteria.ownerOrganizationOf(anyLong())).thenReturn(30L);
+        when(criteria.isAvailableForNewApplication(anyLong())).thenReturn(true);
         when(supplierFacts.factsOf(anyLong())).thenReturn(new SupplierFacts(List.of(iso), 8));
         when(checker.check(any(), any())).thenReturn(
                 RequirementResult.met("ISO 9001 geçerli, bitiş 14.08.2027"),

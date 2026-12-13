@@ -51,10 +51,18 @@ public class AssessmentService {
         this.clock = clock;
     }
 
-    /** Supplier applies to a criteria set version (FR-07). Creates a DRAFT. */
+    /**
+     * Supplier applies to a criteria set version (FR-07). Creates a DRAFT.
+     *
+     * <p>Only the latest published version of a set that is not archived is open (issue #12).
+     * The check happens here only: an assessment never changes version afterwards.
+     */
     public Assessment apply(long supplierId, long criteriaVersionId, long actorId) {
-        criteria.requirementsOf(criteriaVersionId);   // fails if the version is missing or not published
-        long buyerOrganizationId = criteria.ownerOrganizationOf(criteriaVersionId);
+        long buyerOrganizationId = criteria.ownerOrganizationOf(criteriaVersionId);   // 400 if the version is unknown
+        if (!criteria.isAvailableForNewApplication(criteriaVersionId)) {
+            throw new AssessmentRuleException("This criteria version is not open for new applications. "
+                    + "Apply to the latest published version of the criteria set");
+        }
         if (assessments.existsBySupplierIdAndCriteriaVersionIdAndStatusNot(
                 supplierId, criteriaVersionId, AssessmentStatus.NOT_QUALIFIED)) {
             throw new AssessmentRuleException("Supplier already has an open application for this criteria version");

@@ -35,6 +35,11 @@ class NotIntegratedYet {
             }
 
             @Override
+            public boolean isAvailableForNewApplication(long criteriaVersionId) {
+                throw notYet("criteria");
+            }
+
+            @Override
             public long ownerOrganizationOf(long criteriaVersionId) {
                 throw notYet("criteria");
             }

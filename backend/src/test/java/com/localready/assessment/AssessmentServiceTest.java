@@ -11,6 +11,7 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Clock;
@@ -71,6 +72,9 @@ class AssessmentServiceTest {
     /** Records what the policy received; qualified if every result is MET. */
     private final List<List<CriterionResult>> policyInputs = new ArrayList<>();
 
+    /** What the fake criteria module answers to isAvailableForNewApplication. */
+    private boolean versionOpen = true;
+
     private AssessmentService service;
     private Assessment assessment;
 
@@ -80,6 +84,11 @@ class AssessmentServiceTest {
             @Override
             public List<RequirementSpec> requirementsOf(long criteriaVersionId) {
                 return requirements;
+            }
+
+            @Override
+            public boolean isAvailableForNewApplication(long criteriaVersionId) {
+                return versionOpen;
             }
 
             @Override
@@ -120,6 +129,29 @@ class AssessmentServiceTest {
         assertThatThrownBy(() -> service.apply(SUPPLIER, VERSION, SUPPLIER))
                 .isInstanceOf(IllegalStateException.class);
         verify(repository, never()).save(any());
+    }
+
+    @Test
+    void applyToVersionNotOpenForNewApplicationsIsRejected() {
+        versionOpen = false;   // a newer version was published, or the set was archived
+
+        assertThatThrownBy(() -> service.apply(SUPPLIER, VERSION, SUPPLIER))
+                .isInstanceOf(AssessmentRuleException.class)
+                .hasMessageContaining("not open for new applications");
+        verify(repository, never()).save(any());
+        verifyNoInteractions(audit);
+    }
+
+    @Test
+    void existingAssessmentKeepsItsVersionAfterItClosesForNewApplications() {
+        service.submit(1L, SUPPLIER);
+        versionOpen = false;   // v2 is published while v1's application waits for review
+
+        service.startReview(1L, REVIEWER);
+        service.runEvaluation(1L, REVIEWER);
+
+        assertThat(assessment.criteriaVersionId()).isEqualTo(VERSION);
+        assertThat(assessment.criteria()).hasSize(2);
     }
 
     @Test

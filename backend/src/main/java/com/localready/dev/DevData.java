@@ -67,6 +67,12 @@ class DevData implements CriteriaVersionProvider, SupplierFactsProvider, Supplie
     }
 
     @Override
+    public boolean isAvailableForNewApplication(long criteriaVersionId) {
+        requireVersion(criteriaVersionId);
+        return true;                        // the only demo version is the latest, and not archived
+    }
+
+    @Override
     public long ownerOrganizationOf(long criteriaVersionId) {
         requireVersion(criteriaVersionId);
         return BUYER;
