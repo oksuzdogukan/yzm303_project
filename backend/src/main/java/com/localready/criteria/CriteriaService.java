@@ -34,6 +34,21 @@ public class CriteriaService {
     public void removeRequirement(CurrentUser user, long setId, long versionId, long requirementId) {
         requirements.delete(editable(user, setId, versionId).removeRequirement(requirementId));
     }
+    public void publish(CurrentUser user, long setId, long versionId) {
+        CriteriaSetVersion version = editable(user, setId, versionId);
+        for (Requirement requirement : version.requirements()) {
+            validate(new RequirementInput(requirement.name(), requirement.description(),
+                requirement.ruleType(), requirement.params(), requirement.mandatory(), requirement.weight()));
+        }
+        version.publish(clock.instant());
+    }
+    public long createDraft(CurrentUser user, long setId) {
+        CriteriaSet set = ownedLockedSet(user, setId);
+        return versions.save(set.createDraftFromLatest(clock.instant())).id();
+    }
+    public void archive(CurrentUser user, long setId) {
+        ownedLockedSet(user, setId).archive();
+    }
     private void validate(RequirementInput input) {
         if (input == null) throw new IllegalArgumentException("Requirement is required");
         CriteriaRuleValidator v = validator.getIfAvailable();
@@ -41,12 +56,16 @@ public class CriteriaService {
         v.validate(input.ruleType(), input.params());
     }
     private CriteriaSetVersion editable(CurrentUser user, long setId, long versionId) {
-        long owner = buyerId(user);
-        CriteriaSet set = sets.lockById(setId).orElseThrow(() -> new CriteriaSetNotFoundException("Criteria set not found: " + setId));
-        if (!Objects.equals(set.buyerOrganizationId(), owner)) throw new ForbiddenException("Criteria set belongs to another organization");
+        ownedLockedSet(user, setId);
         CriteriaSetVersion version = versions.findByIdAndCriteriaSet_Id(versionId, setId)
             .orElseThrow(() -> new CriteriaVersionNotFoundException("Criteria version not found: " + versionId));
         version.ensureEditable(); return version;
+    }
+    private CriteriaSet ownedLockedSet(CurrentUser user, long setId) {
+        long owner = buyerId(user);
+        CriteriaSet set = sets.lockById(setId).orElseThrow(() -> new CriteriaSetNotFoundException("Criteria set not found: " + setId));
+        if (!Objects.equals(set.buyerOrganizationId(), owner)) throw new ForbiddenException("Criteria set belongs to another organization");
+        return set;
     }
     private long buyerId(CurrentUser user) {
         if (user == null || user.role() != UserRole.BUYER || user.organizationId() == null)

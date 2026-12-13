@@ -31,6 +31,20 @@ public class CriteriaSet {
     public String description() { return description; }
     public boolean archived() { return archived; }
     public List<CriteriaSetVersion> versions() { return List.copyOf(versions); }
+    CriteriaSetVersion createDraftFromLatest(Instant now) {
+        ensureActive();
+        if (versions.stream().anyMatch(v -> v.status() == VersionStatus.DRAFT))
+            throw new InvalidVersionStateException("A draft already exists");
+        CriteriaSetVersion latest = versions.stream()
+            .filter(v -> v.status() == VersionStatus.PUBLISHED)
+            .max(Comparator.comparingInt(CriteriaSetVersion::versionNumber))
+            .orElseThrow(() -> new InvalidVersionStateException("No published version exists"));
+        int next = Math.addExact(versions.stream().mapToInt(CriteriaSetVersion::versionNumber).max().orElse(0), 1);
+        CriteriaSetVersion draft = latest.copyAsDraft(next, now);
+        versions.add(draft);
+        return draft;
+    }
+    void archive() { archived = true; }
     void ensureActive() {
         if (archived) throw new InvalidVersionStateException("Criteria set is archived");
     }

@@ -27,6 +27,26 @@ public class CriteriaSetVersion {
     public Instant createdAt() { return createdAt; }
     public Instant publishedAt() { return publishedAt; }
     public List<Requirement> requirements() { return List.copyOf(requirements); }
+    void publish(Instant now) {
+        ensureEditable();
+        Objects.requireNonNull(now);
+        if (requirements.isEmpty()) throw new InvalidVersionStateException("Cannot publish an empty version");
+        if (now.isBefore(createdAt)) throw new InvalidVersionStateException("Publication time precedes creation time");
+        publishedAt = now;
+        status = VersionStatus.PUBLISHED;
+    }
+    CriteriaSetVersion copyAsDraft(int number, Instant now) {
+        criteriaSet.ensureActive();
+        if (status != VersionStatus.PUBLISHED)
+            throw new InvalidVersionStateException("Only published versions can be copied");
+        if (number <= versionNumber) throw new IllegalArgumentException("New version number must be greater");
+        CriteriaSetVersion draft = new CriteriaSetVersion(criteriaSet, number, now);
+        requirements.stream().sorted(Comparator.comparingInt(Requirement::displayOrder))
+            .forEach(r -> draft.requirements.add(new Requirement(draft,
+                new RequirementInput(r.name(), r.description(), r.ruleType(), r.params(), r.mandatory(), r.weight()),
+                r.displayOrder())));
+        return draft;
+    }
     void ensureEditable() {
         if (status != VersionStatus.DRAFT) throw new ImmutableVersionException("Published versions cannot be edited");
         criteriaSet.ensureActive();
