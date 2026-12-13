@@ -1,21 +1,16 @@
 package com.localready.assessment;
 
 import java.time.Clock;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.localready.assessment.EvaluationRunner.Evaluation;
 import com.localready.assessment.port.AssessmentNotifier;
 import com.localready.assessment.port.CriteriaVersionProvider;
-import com.localready.assessment.port.RequirementChecker;
-import com.localready.assessment.port.SupplierFactsProvider;
-import com.localready.assessment.port.SupplierFactsProvider.SupplierFacts;
-import com.localready.evaluation.CriterionResult;
-import com.localready.evaluation.EvaluationContext;
 import com.localready.evaluation.RequirementResult;
-import com.localready.evaluation.RequirementSpec;
 import com.localready.evaluation.policy.Decision;
 import com.localready.evaluation.policy.DecisionPolicy;
 import com.localready.shared.audit.AuditLog;
@@ -38,21 +33,18 @@ public class AssessmentService {
 
     private final AssessmentRepository assessments;
     private final CriteriaVersionProvider criteria;
-    private final SupplierFactsProvider supplierFacts;
-    private final RequirementChecker checker;
+    private final EvaluationRunner evaluationRunner;
     private final DecisionPolicy decisionPolicy;
     private final AuditService audit;
     private final List<AssessmentNotifier> notifiers;
     private final Clock clock;
 
     public AssessmentService(AssessmentRepository assessments, CriteriaVersionProvider criteria,
-                             SupplierFactsProvider supplierFacts, RequirementChecker checker,
-                             DecisionPolicy decisionPolicy, AuditService audit,
+                             EvaluationRunner evaluationRunner, DecisionPolicy decisionPolicy, AuditService audit,
                              List<AssessmentNotifier> notifiers, Clock clock) {
         this.assessments = assessments;
         this.criteria = criteria;
-        this.supplierFacts = supplierFacts;
-        this.checker = checker;
+        this.evaluationRunner = evaluationRunner;
         this.decisionPolicy = decisionPolicy;
         this.audit = audit;
         this.notifiers = List.copyOf(notifiers);
@@ -99,20 +91,9 @@ public class AssessmentService {
      */
     public Assessment runEvaluation(long id, long reviewerId) {
         Assessment assessment = load(id);
-        SupplierFacts facts = supplierFacts.factsOf(assessment.supplierId());
-        EvaluationContext context = EvaluationContext.builder(clock)
-                .documents(facts.documents().stream().map(DocumentSnapshot::toFact).toList())
-                .experienceYears(facts.experienceYears())
-                .build();
-
-        List<CriterionResult> results = new ArrayList<>();
-        for (RequirementSpec requirement : criteria.requirementsOf(assessment.criteriaVersionId())) {
-            RequirementResult result = checker.check(requirement, context);
-            results.add(CriterionResult.automatic(requirement, result));
-        }
-
-        assessment.recordEvaluation(results, facts.documents(), clock.instant());
-        record(assessment, AuditAction.EVALUATED, reviewerId, results.size() + " criteria evaluated");
+        Evaluation evaluation = evaluationRunner.evaluate(assessment.supplierId(), assessment.criteriaVersionId());
+        assessment.recordEvaluation(evaluation.results(), evaluation.documents(), clock.instant());
+        record(assessment, AuditAction.EVALUATED, reviewerId, evaluation.results().size() + " criteria evaluated");
         return assessment;
     }
 
@@ -190,6 +171,12 @@ public class AssessmentService {
     public List<AuditLog> history(long id) {
         load(id);
         return audit.historyOf(AUDIT_TYPE, id);
+    }
+
+    /** The newest assessment of a supplier for one criteria version, if any. */
+    @Transactional(readOnly = true)
+    public Optional<Assessment> latestFor(long supplierId, long criteriaVersionId) {
+        return assessments.findFirstBySupplierIdAndCriteriaVersionIdOrderByIdDesc(supplierId, criteriaVersionId);
     }
 
     /** Qualified assessments of a supplier; the expiry job checks these. */
