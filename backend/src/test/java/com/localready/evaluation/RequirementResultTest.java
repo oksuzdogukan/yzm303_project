@@ -9,10 +9,10 @@ class RequirementResultTest {
 
     @Test
     void factoriesSetTheStatus() {
-        assertThat(RequirementResult.met("Geçerli").status()).isEqualTo(ResultStatus.MET);
-        assertThat(RequirementResult.notMet("Süresi dolmuş", "Yenileyin").status()).isEqualTo(ResultStatus.NOT_MET);
-        assertThat(RequirementResult.missing("Yüklenmemiş", "Yükleyin").status()).isEqualTo(ResultStatus.MISSING);
-        assertThat(RequirementResult.pendingReview("İnceleme bekliyor").status())
+        assertThat(RequirementResult.met("Valid").status()).isEqualTo(ResultStatus.MET);
+        assertThat(RequirementResult.notMet("Expired", "Renew it").status()).isEqualTo(ResultStatus.NOT_MET);
+        assertThat(RequirementResult.missing("Not uploaded", "Upload it").status()).isEqualTo(ResultStatus.MISSING);
+        assertThat(RequirementResult.pendingReview("Awaiting review").status())
                 .isEqualTo(ResultStatus.PENDING_REVIEW);
     }
 
@@ -24,18 +24,18 @@ class RequirementResultTest {
 
     @Test
     void statusIsRequired() {
-        assertThatThrownBy(() -> new RequirementResult(null, "gerekçe", null))
+        assertThatThrownBy(() -> new RequirementResult(null, "reason", null))
                 .isInstanceOf(NullPointerException.class);
     }
 
     @Test
     void blankActionMeansNoAction() {
-        assertThat(RequirementResult.notMet("Süresi dolmuş", " ").requiredAction()).isNull();
+        assertThat(RequirementResult.notMet("Expired", " ").requiredAction()).isNull();
     }
 
     @Test
     void onlyMetIsMet() {
-        assertThat(RequirementResult.met("Geçerli").isMet()).isTrue();
-        assertThat(RequirementResult.pendingReview("İnceleme bekliyor").isMet()).isFalse();
+        assertThat(RequirementResult.met("Valid").isMet()).isTrue();
+        assertThat(RequirementResult.pendingReview("Awaiting review").isMet()).isFalse();
     }
 }

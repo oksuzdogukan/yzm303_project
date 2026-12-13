@@ -23,17 +23,39 @@ public final class RuleParams {
         this.values = values;
     }
 
-    /** Copies the given map; later changes to the original do not affect this object. */
+    /**
+     * Deep-copies the given map: nested lists and maps are copied too and made unmodifiable.
+     * Later changes to the original, e.g. while editing a draft copied from a published
+     * criteria version, never reach this object.
+     */
     public static RuleParams of(Map<String, ?> values) {
         Objects.requireNonNull(values, "values");
-        return new RuleParams(Collections.unmodifiableMap(new LinkedHashMap<>(values)));
+        Map<String, Object> copy = new LinkedHashMap<>();
+        values.forEach((key, value) -> copy.put(key, deepCopy(value)));
+        return new RuleParams(Collections.unmodifiableMap(copy));
+    }
+
+    /** Lists and maps are copied all the way down; text, numbers and booleans are immutable already. */
+    private static Object deepCopy(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            Map<Object, Object> copy = new LinkedHashMap<>();
+            map.forEach((key, element) -> copy.put(key, deepCopy(element)));
+            return Collections.unmodifiableMap(copy);
+        }
+        if (value instanceof List<?> list) {
+            // Not List.copyOf: it rejects null elements, which requireStringList reports more clearly.
+            List<Object> copy = new ArrayList<>(list.size());
+            list.forEach(element -> copy.add(deepCopy(element)));
+            return Collections.unmodifiableList(copy);
+        }
+        return value;
     }
 
     public static RuleParams empty() {
         return of(Map.of());
     }
 
-    /** Raw values, e.g. to write them back to the database. Unmodifiable. */
+    /** Raw values, e.g. to write them back to the database. Unmodifiable, nested values included. */
     public Map<String, Object> asMap() {
         return values;
     }
@@ -47,13 +69,13 @@ public final class RuleParams {
                 return (int) number;
             }
         }
-        throw invalid(key, "tam sayı olmalı", value);
+        throw invalid(key, "must be a whole number", value);
     }
 
     public int requireNonNegativeInt(String key) {
         int number = requireInt(key);
         if (number < 0) {
-            throw invalid(key, "negatif olamaz", number);
+            throw invalid(key, "must not be negative", number);
         }
         return number;
     }
@@ -63,19 +85,19 @@ public final class RuleParams {
         if (value instanceof String text && !text.isBlank()) {
             return text.strip();
         }
-        throw invalid(key, "boş olmayan bir metin olmalı", value);
+        throw invalid(key, "must be non-blank text", value);
     }
 
     /** A non-empty list whose elements are all non-blank strings. */
     public List<String> requireStringList(String key) {
         Object value = require(key);
         if (!(value instanceof List<?> list) || list.isEmpty()) {
-            throw invalid(key, "boş olmayan bir liste olmalı", value);
+            throw invalid(key, "must be a non-empty list", value);
         }
         List<String> result = new ArrayList<>(list.size());
         for (Object element : list) {
             if (!(element instanceof String text) || text.isBlank()) {
-                throw invalid(key, "yalnızca metin içermeli", value);
+                throw invalid(key, "must contain only text", value);
             }
             result.add(text.strip());
         }
@@ -85,13 +107,13 @@ public final class RuleParams {
     private Object require(String key) {
         Object value = values.get(key);
         if (value == null) {
-            throw new InvalidRuleParamsException("Parametre '" + key + "' eksik");
+            throw new InvalidRuleParamsException("Parameter '" + key + "' is missing");
         }
         return value;
     }
 
     private static InvalidRuleParamsException invalid(String key, String problem, Object value) {
-        return new InvalidRuleParamsException("Parametre '" + key + "' " + problem + " (gelen: " + value + ")");
+        return new InvalidRuleParamsException("Parameter '" + key + "' " + problem + " (got: " + value + ")");
     }
 
     @Override

@@ -17,12 +17,12 @@ class RuleParamsTest {
         RuleParams params = RuleParams.of(Map.of(
                 "minRemainingDays", 30,
                 "years", 5L,
-                "guidance", "  Son 3 yılda en az 2 benzer proje ",
+                "guidance", "  At least 2 similar projects in the last 3 years ",
                 "documentTypes", List.of("ISO_45001", "OHSAS_18001")));
 
         assertThat(params.requireInt("minRemainingDays")).isEqualTo(30);
         assertThat(params.requireNonNegativeInt("years")).isEqualTo(5);
-        assertThat(params.requireString("guidance")).isEqualTo("Son 3 yılda en az 2 benzer proje");
+        assertThat(params.requireString("guidance")).isEqualTo("At least 2 similar projects in the last 3 years");
         assertThat(params.requireStringList("documentTypes")).containsExactly("ISO_45001", "OHSAS_18001");
     }
 
@@ -31,7 +31,7 @@ class RuleParamsTest {
         assertThatThrownBy(() -> RuleParams.empty().requireInt("minRemainingDays"))
                 .isInstanceOf(InvalidRuleParamsException.class)
                 .hasMessageContaining("minRemainingDays")
-                .hasMessageContaining("eksik");
+                .hasMessageContaining("is missing");
     }
 
     @Test
@@ -41,7 +41,7 @@ class RuleParamsTest {
 
         assertThatThrownBy(() -> RuleParams.of(values).requireInt("years"))
                 .isInstanceOf(InvalidRuleParamsException.class)
-                .hasMessageContaining("eksik");
+                .hasMessageContaining("is missing");
     }
 
     @Test
@@ -62,7 +62,7 @@ class RuleParamsTest {
     void rejectsNegativeWhereNotAllowed() {
         assertThatThrownBy(() -> RuleParams.of(Map.of("years", -1)).requireNonNegativeInt("years"))
                 .isInstanceOf(InvalidRuleParamsException.class)
-                .hasMessageContaining("negatif");
+                .hasMessageContaining("must not be negative");
     }
 
     @Test
@@ -95,6 +95,50 @@ class RuleParamsTest {
         List<String> read = RuleParams.of(Map.of("documentTypes", types)).requireStringList("documentTypes");
 
         assertThatThrownBy(() -> read.add("ISO_14001")).isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void nestedListsAreCopiedToo() {
+        List<String> types = new ArrayList<>(List.of("ISO_45001"));
+        RuleParams params = RuleParams.of(Map.of("documentTypes", types));
+
+        types.add("OHSAS_18001");
+
+        assertThat(params.requireStringList("documentTypes")).containsExactly("ISO_45001");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void nestedListCannotBeChangedThroughAsMap() {
+        RuleParams params = RuleParams.of(Map.of("documentTypes", new ArrayList<>(List.of("ISO_9001"))));
+
+        List<Object> nested = (List<Object>) params.asMap().get("documentTypes");
+
+        assertThatThrownBy(() -> nested.add("ISO_14001")).isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void mapsInsideListsAreCopiedToo() {
+        Map<String, Object> inner = new HashMap<>(Map.of("code", "ISO_9001"));
+        RuleParams params = RuleParams.of(Map.of("items", new ArrayList<>(List.of(inner))));
+
+        inner.put("code", "CHANGED");
+
+        Map<String, Object> copied = (Map<String, Object>) ((List<Object>) params.asMap().get("items")).get(0);
+        assertThat(copied).containsEntry("code", "ISO_9001");
+        assertThatThrownBy(() -> copied.put("code", "X")).isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void nullInsideAListIsKeptAndRejectedOnRead() {
+        List<String> types = new ArrayList<>();
+        types.add("ISO_9001");
+        types.add(null);
+        RuleParams params = RuleParams.of(Map.of("documentTypes", types));
+
+        assertThatThrownBy(() -> params.requireStringList("documentTypes"))
+                .isInstanceOf(InvalidRuleParamsException.class);
     }
 
     @Test
