@@ -11,7 +11,7 @@ class CriterionResultTest {
 
     @Test
     void automaticResultCopiesTheCriterion() {
-        var row = CriterionResult.automatic(references, RequirementResult.pendingReview("İnceleme bekliyor"));
+        var row = CriterionResult.automatic(references, RequirementResult.pendingReview("Awaiting review"));
 
         assertThat(row.requirementId()).isEqualTo(7L);
         assertThat(row.name()).isEqualTo("Referans projeler");
@@ -24,9 +24,9 @@ class CriterionResultTest {
 
     @Test
     void reviewerOverrideKeepsTheCriterionAndChangesTheResult() {
-        var automatic = CriterionResult.automatic(references, RequirementResult.pendingReview("İnceleme bekliyor"));
+        var automatic = CriterionResult.automatic(references, RequirementResult.pendingReview("Awaiting review"));
 
-        var reviewed = automatic.overriddenByReviewer(RequirementResult.met("2 benzer proje doğrulandı"));
+        var reviewed = automatic.overriddenByReviewer(RequirementResult.met("2 similar projects verified"));
 
         assertThat(reviewed.name()).isEqualTo(automatic.name());
         assertThat(reviewed.status()).isEqualTo(ResultStatus.MET);

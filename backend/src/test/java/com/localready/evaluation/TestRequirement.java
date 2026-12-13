@@ -10,7 +10,7 @@ public record TestRequirement(Long id, String name, RuleType ruleType, RuleParam
                               boolean mandatory, int weight) implements RequirementSpec {
 
     public static TestRequirement of(RuleType type, Map<String, ?> params) {
-        return new TestRequirement(1L, "Test kriteri", type, RuleParams.of(params), true, 1);
+        return new TestRequirement(1L, "Test criterion", type, RuleParams.of(params), true, 1);
     }
 
     /** A clock fixed at the start of {@code isoDate} (UTC), for deterministic "today". */
