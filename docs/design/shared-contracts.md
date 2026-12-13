@@ -148,7 +148,7 @@ A **port** is an interface owned by the module that *uses* it and implemented by
 
 | Port | Methods | Used by | Implemented by | Status |
 |---|---|---|---|---|
-| `assessment.port.CriteriaVersionProvider` | `List<RequirementSpec> requirementsOf(long versionId)`: criteria of a published version, in display order; `long ownerOrganizationOf(long versionId)`: the buyer organization that owns it. Both throw `IllegalArgumentException` for an unknown version | assessment, search | criteria (Yaman) | ✅ port · 📝 impl |
+| `assessment.port.CriteriaVersionProvider` | `List<RequirementSpec> requirementsOf(long versionId)`: criteria of a published version, in display order; `long ownerOrganizationOf(long versionId)`: the buyer organization that owns it. Both also work for older versions and for versions of an archived set. `boolean isAvailableForNewApplication(long versionId)`: published, latest published version of its set, and the set is not archived. All three throw `IllegalArgumentException` for an unknown version | assessment, search | criteria (Yaman) | ✅ port · 🔄 `isAvailableForNewApplication` (#12) · 📝 impl |
 | `assessment.port.RequirementChecker` | `RequirementResult check(RequirementSpec, EvaluationContext)`. Real implementation: `RuleCatalog.getInstance().creatorFor(spec.ruleType()).check(spec, ctx)` | assessment, search | Yaman (with `RuleCatalog`) | ✅ port · 📝 impl |
 | `evaluation.policy.DecisionPolicy` | section 2.7 | assessment | Ali (`StrictDecisionPolicy`) | ✅ port · 📝 impl |
 | `assessment.port.SupplierFactsProvider` | `SupplierFacts factsOf(long supplierId)` → current documents as `DocumentSnapshot(documentId, typeCode, issueDate, expiryDate, sha256)` + experience years (`Integer`, `null` if unknown) | assessment, search | document (Tunahan) + organization (Berivan) | ✅ port · 📝 impl |
@@ -252,7 +252,8 @@ Rules:
 
 **Versioning and snapshots:**
 - A published criteria version is immutable. Changes go into a new draft made with `copyAsDraft()`. At most one draft per criteria set (Yaman).
-- An assessment is pinned to **one** criteria version id, fixed when the supplier applies. A newer version never changes an existing assessment. ❓ section 10.1
+- New applications are accepted only on the **latest published version** of a criteria set that is **not archived** (`isAvailableForNewApplication`, checked only in `apply`; otherwise 409). Decided in #12.
+- An assessment is pinned to **one** criteria version id, fixed when the supplier applies. A newer version or archiving the set never changes an existing assessment: open applications continue on their version, a QUALIFIED one stays QUALIFIED. Criteria sets are archived, never deleted.
 - When an assessment is evaluated, it stores a copy of each criterion (name, type, mandatory, weight) and of the documents used (`DocumentSnapshot`, including `sha256`). An old decision is shown exactly as it was made (NFR-04).
 
 ---
@@ -276,7 +277,8 @@ Rules:
 |---|---|---|
 | `GET /api/assessments`, `GET /api/assessments/{id}` | scoped by role | ✅ |
 | `GET /api/assessments/{id}/history` | buyer side | ✅ |
-| `POST /api/assessments` `{criteriaVersionId}`, `/{id}/submit`, `/resubmit`, `/reopen` | supplier (own) | ✅ |
+| `POST /api/assessments` `{criteriaVersionId}`, `/{id}/submit`, `/resubmit`, `/reopen` | supplier (own) | ✅ · apply: unknown version 400, version not open 409 (🔄 #12) |
+| `GET /api/criteria-sets?open=true`: open criteria sets with their latest published version id, for the apply screen (path to be fixed by Yaman) | supplier | 📝 Yaman |
 | `POST /api/assessments/{id}/start-review`, `/evaluate`, `/criteria/{requirementId}/override`, `/request-changes`, `/decide` | reviewer (own buyer org) | ✅ |
 | `GET /api/suppliers/search?name&sector&city&documentType*&status*` | buyer, reviewer, admin | ✅ |
 | `POST /api/suppliers/compare` `{criteriaVersionId, supplierIds[2..5]}` | buyer side, own criteria | ✅ |
@@ -290,7 +292,8 @@ Other modules add their endpoints here when they merge.
 
 | # | Question | Proposal | Needs |
 |---|---|---|---|
-| 10.1 | Section 5 of the guide: applications use only the latest published version. Today `apply` accepts any published version id from the client | `CriteriaVersionProvider` throws if the version is not the latest published one; after that the assessment stays on it forever | Yaman, Doğukan |
 | 10.2 | `InvalidRuleParamsException` returns 500 (section 6.2) | Make it extend `IllegalArgumentException` | Ali |
 | 10.3 | Should there be one shared `ResourceNotFoundException` (404) that module-specific not-found exceptions extend? | Yes, in `shared.web`; `AssessmentNotFoundException` will extend it | everyone |
 | 10.4 | When do cross-module foreign keys get added? | One migration after V2–V4 are merged | Doğukan |
+
+**Decided:** 10.1 (which criteria version a new application may use) in #12; see section 7.
