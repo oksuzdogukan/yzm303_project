@@ -1,8 +1,11 @@
 package com.localready.assessment.port;
 
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.localready.evaluation.RequirementSpec;
 import com.localready.evaluation.policy.DecisionPolicy;
 
 /**
@@ -23,8 +26,16 @@ class NotIntegratedYet {
 
     @Bean
     CriteriaVersionProvider criteriaVersionProvider() {
-        return versionId -> {
-            throw notYet("criteria");
+        return new CriteriaVersionProvider() {
+            @Override
+            public List<RequirementSpec> requirementsOf(long criteriaVersionId) {
+                throw notYet("criteria");
+            }
+
+            @Override
+            public long ownerOrganizationOf(long criteriaVersionId) {
+                throw notYet("criteria");
+            }
         };
     }
 

@@ -39,7 +39,7 @@ final class AssessmentFixtures {
     }
 
     static Assessment inStatus(AssessmentStatus target) {
-        Assessment a = Assessment.draft(10L, 20L);
+        Assessment a = Assessment.draft(10L, 30L, 20L);
         switch (target) {
             case DRAFT -> { }
             case SUBMITTED -> a.submit();

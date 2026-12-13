@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.localready.assessment.port.AssessmentNotifier;
+import com.localready.assessment.port.CriteriaVersionProvider;
 import com.localready.assessment.port.RequirementChecker;
 import com.localready.assessment.port.SupplierFactsProvider.SupplierFacts;
 import com.localready.evaluation.CriterionResult;
@@ -43,6 +45,7 @@ class AssessmentServiceTest {
     private static final Instant NOW = Instant.parse("2026-12-13T10:00:00Z");
     private static final long SUPPLIER = 10L;
     private static final long VERSION = 20L;
+    private static final long BUYER = 30L;
     private static final long REVIEWER = 7L;
 
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
@@ -74,7 +77,17 @@ class AssessmentServiceTest {
     @BeforeEach
     void setUp() {
         service = new AssessmentService(repository,
-                versionId -> requirements,
+                new CriteriaVersionProvider() {
+                    @Override
+                    public List<RequirementSpec> requirementsOf(long criteriaVersionId) {
+                        return requirements;
+                    }
+
+                    @Override
+                    public long ownerOrganizationOf(long criteriaVersionId) {
+                        return BUYER;
+                    }
+                },
                 supplierId -> new SupplierFacts(List.of(iso), 8),
                 checker,
                 results -> {
@@ -84,7 +97,7 @@ class AssessmentServiceTest {
                 },
                 audit, List.of(notifier), clock);
 
-        assessment = Assessment.draft(SUPPLIER, VERSION);
+        assessment = Assessment.draft(SUPPLIER, BUYER, VERSION);
         ReflectionTestUtils.setField(assessment, "id", 1L);   // as if saved
         when(repository.findById(1L)).thenReturn(Optional.of(assessment));
     }
@@ -96,6 +109,7 @@ class AssessmentServiceTest {
         Assessment created = service.apply(SUPPLIER, VERSION, SUPPLIER);
 
         assertThat(created.status()).isEqualTo(AssessmentStatus.DRAFT);
+        verify(repository).save(argThat(a -> a.buyerOrganizationId() == BUYER));
         verify(audit).record("ASSESSMENT", 1L, "CREATED", SUPPLIER, "criteriaVersion=20");
     }
 

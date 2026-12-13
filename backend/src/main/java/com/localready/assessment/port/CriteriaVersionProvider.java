@@ -17,4 +17,11 @@ public interface CriteriaVersionProvider {
      * @throws IllegalArgumentException if the version does not exist or is not published
      */
     List<RequirementSpec> requirementsOf(long criteriaVersionId);
+
+    /**
+     * The buyer organization that owns the criteria set of this version.
+     *
+     * @throws IllegalArgumentException if the version does not exist
+     */
+    long ownerOrganizationOf(long criteriaVersionId);
 }

@@ -18,6 +18,7 @@ import com.localready.evaluation.RequirementResult;
 import com.localready.evaluation.RequirementSpec;
 import com.localready.evaluation.policy.Decision;
 import com.localready.evaluation.policy.DecisionPolicy;
+import com.localready.shared.audit.AuditLog;
 import com.localready.shared.audit.AuditService;
 
 /**
@@ -61,11 +62,12 @@ public class AssessmentService {
     /** Supplier applies to a criteria set version (FR-07). Creates a DRAFT. */
     public Assessment apply(long supplierId, long criteriaVersionId, long actorId) {
         criteria.requirementsOf(criteriaVersionId);   // fails if the version is missing or not published
+        long buyerOrganizationId = criteria.ownerOrganizationOf(criteriaVersionId);
         if (assessments.existsBySupplierIdAndCriteriaVersionIdAndStatusNot(
                 supplierId, criteriaVersionId, AssessmentStatus.NOT_QUALIFIED)) {
-            throw new IllegalStateException("Supplier already has an open application for this criteria version");
+            throw new AssessmentRuleException("Supplier already has an open application for this criteria version");
         }
-        Assessment assessment = assessments.save(Assessment.draft(supplierId, criteriaVersionId));
+        Assessment assessment = assessments.save(Assessment.draft(supplierId, buyerOrganizationId, criteriaVersionId));
         record(assessment, AuditAction.CREATED, actorId, "criteriaVersion=" + criteriaVersionId);
         return assessment;
     }
@@ -166,6 +168,28 @@ public class AssessmentService {
     @Transactional(readOnly = true)
     public Assessment get(long id) {
         return load(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Assessment> ofSupplier(long supplierId) {
+        return assessments.findBySupplierIdOrderByIdDesc(supplierId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Assessment> ofBuyer(long buyerOrganizationId) {
+        return assessments.findByBuyerOrganizationIdOrderByIdDesc(buyerOrganizationId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Assessment> all() {
+        return assessments.findAllByOrderByIdDesc();
+    }
+
+    /** Audit trail of one assessment, oldest first. */
+    @Transactional(readOnly = true)
+    public List<AuditLog> history(long id) {
+        load(id);
+        return audit.historyOf(AUDIT_TYPE, id);
     }
 
     /** Qualified assessments of a supplier; the expiry job checks these. */

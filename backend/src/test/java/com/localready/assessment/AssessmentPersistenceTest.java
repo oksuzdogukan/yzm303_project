@@ -61,6 +61,7 @@ class AssessmentPersistenceTest {
         DocumentSnapshot iso = new DocumentSnapshot(5L, "ISO_9001",
                 LocalDate.of(2024, 8, 14), LocalDate.of(2027, 8, 14), "abc123");
         when(criteria.requirementsOf(anyLong())).thenReturn(requirements);
+        when(criteria.ownerOrganizationOf(anyLong())).thenReturn(30L);
         when(supplierFacts.factsOf(anyLong())).thenReturn(new SupplierFacts(List.of(iso), 8));
         when(checker.check(any(), any())).thenReturn(
                 RequirementResult.met("ISO 9001 geçerli, bitiş 14.08.2027"),
@@ -79,6 +80,7 @@ class AssessmentPersistenceTest {
 
         Assessment reloaded = service.get(id);
         assertThat(reloaded.status()).isEqualTo(AssessmentStatus.QUALIFIED);
+        assertThat(reloaded.buyerOrganizationId()).isEqualTo(30L);
         assertThat(reloaded.decisionSummary()).contains("UYGUN: tüm zorunlu kriterler karşılandı");
         assertThat(reloaded.documentSnapshot()).containsExactly(iso);
 

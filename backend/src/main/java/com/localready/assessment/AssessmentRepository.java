@@ -8,6 +8,10 @@ public interface AssessmentRepository extends JpaRepository<Assessment, Long> {
 
     List<Assessment> findBySupplierIdOrderByIdDesc(long supplierId);
 
+    List<Assessment> findByBuyerOrganizationIdOrderByIdDesc(long buyerOrganizationId);
+
+    List<Assessment> findAllByOrderByIdDesc();
+
     List<Assessment> findBySupplierIdAndStatus(long supplierId, AssessmentStatus status);
 
     boolean existsBySupplierIdAndCriteriaVersionIdAndStatusNot(long supplierId, long criteriaVersionId,
