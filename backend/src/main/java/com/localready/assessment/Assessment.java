@@ -20,6 +20,22 @@ import com.localready.evaluation.CriterionResult;
 import com.localready.evaluation.RequirementResult;
 import com.localready.evaluation.ResultStatus;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+
 /**
  * A supplier's application against one criteria set version, and the reviewer's work on it.
  *
@@ -31,6 +47,8 @@ import com.localready.evaluation.ResultStatus;
  * <p>If the State pattern is covered in class later, each status can become its own class
  * with the same transitions; callers would not change.
  */
+@Entity
+@Table(name = "assessment")
 public class Assessment {
 
     /** Allowed transitions: current status -> statuses it may move to. Same as the state diagram. */
@@ -43,13 +61,35 @@ public class Assessment {
             SUSPENDED, Set.of(IN_REVIEW),
             NOT_QUALIFIED, Set.of());
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private final long supplierId;
-    private final long criteriaVersionId;   // the version is frozen; a new version never changes this assessment
+
+    /** Optimistic locking: two reviewers saving the same assessment at once -> the second one fails. */
+    @Version
+    private long version;
+
+    // Plain ids, not @ManyToOne: other modules' entities stay out of this class.
+    // Not final because JPA needs a no-arg constructor; still no setters.
+    private long supplierId;
+    private long buyerOrganizationId; // owner of the criteria set; its reviewers may work on this assessment
+    private long criteriaVersionId;   // the version is frozen; a new version never changes this assessment
+
+    @Enumerated(EnumType.STRING)
     private AssessmentStatus status = DRAFT;
 
-    private final List<AssessmentCriterion> criteria = new ArrayList<>();
-    private final List<DocumentSnapshot> documentSnapshot = new ArrayList<>();
+    // EAGER: the lists are small and always shown with the assessment. open-in-view is off,
+    // so a LAZY list would fail when the controller reads it after the transaction ended.
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "assessment_id", nullable = false)
+    @OrderColumn(name = "position")
+    private List<AssessmentCriterion> criteria = new ArrayList<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "assessment_document_snapshot", joinColumns = @JoinColumn(name = "assessment_id"))
+    @OrderColumn(name = "position")
+    private List<DocumentSnapshot> documentSnapshot = new ArrayList<>();
+
     private Instant evaluatedAt;
 
     private String changeRequestNote;
@@ -58,14 +98,19 @@ public class Assessment {
     private Instant decidedAt;
     private String suspendReason;
 
-    private Assessment(long supplierId, long criteriaVersionId) {
+    /** For JPA only. */
+    protected Assessment() {
+    }
+
+    private Assessment(long supplierId, long buyerOrganizationId, long criteriaVersionId) {
         this.supplierId = supplierId;
+        this.buyerOrganizationId = buyerOrganizationId;
         this.criteriaVersionId = criteriaVersionId;
     }
 
     /** A new application, not sent yet. */
-    public static Assessment draft(long supplierId, long criteriaVersionId) {
-        return new Assessment(supplierId, criteriaVersionId);
+    public static Assessment draft(long supplierId, long buyerOrganizationId, long criteriaVersionId) {
+        return new Assessment(supplierId, buyerOrganizationId, criteriaVersionId);
     }
 
     // ---- actions: the only way to change status -------------------------------------------
@@ -136,13 +181,13 @@ public class Assessment {
             throw new IllegalStateTransitionException(status, target);
         }
         if (evaluatedAt == null) {
-            throw new IllegalStateException("Run the evaluation before deciding");
+            throw new AssessmentRuleException("Run the evaluation before deciding");
         }
         long pending = criteria.stream()
                 .filter(c -> c.effective().status() == ResultStatus.PENDING_REVIEW)
                 .count();
         if (pending > 0) {
-            throw new IllegalStateException(pending + " criteria still wait for the reviewer");
+            throw new AssessmentRuleException(pending + " criteria still wait for the reviewer");
         }
         if (summary == null || summary.isBlank()) {
             throw new IllegalArgumentException("Every decision needs a summary");
@@ -184,7 +229,7 @@ public class Assessment {
 
     private void requireInReview(String action) {
         if (status != IN_REVIEW) {
-            throw new IllegalStateException("Cannot " + action + " while assessment is " + status);
+            throw new AssessmentRuleException("Cannot " + action + " while assessment is " + status);
         }
     }
 
@@ -203,6 +248,10 @@ public class Assessment {
 
     public long supplierId() {
         return supplierId;
+    }
+
+    public long buyerOrganizationId() {
+        return buyerOrganizationId;
     }
 
     public long criteriaVersionId() {
