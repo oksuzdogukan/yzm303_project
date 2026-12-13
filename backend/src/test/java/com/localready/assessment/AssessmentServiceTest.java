@@ -76,20 +76,19 @@ class AssessmentServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AssessmentService(repository,
-                new CriteriaVersionProvider() {
-                    @Override
-                    public List<RequirementSpec> requirementsOf(long criteriaVersionId) {
-                        return requirements;
-                    }
+        CriteriaVersionProvider criteria = new CriteriaVersionProvider() {
+            @Override
+            public List<RequirementSpec> requirementsOf(long criteriaVersionId) {
+                return requirements;
+            }
 
-                    @Override
-                    public long ownerOrganizationOf(long criteriaVersionId) {
-                        return BUYER;
-                    }
-                },
-                supplierId -> new SupplierFacts(List.of(iso), 8),
-                checker,
+            @Override
+            public long ownerOrganizationOf(long criteriaVersionId) {
+                return BUYER;
+            }
+        };
+        var runner = new EvaluationRunner(criteria, supplierId -> new SupplierFacts(List.of(iso), 8), checker, clock);
+        service = new AssessmentService(repository, criteria, runner,
                 results -> {
                     policyInputs.add(results);
                     boolean ok = results.stream().allMatch(r -> r.status() == ResultStatus.MET);
