@@ -2,14 +2,12 @@ package com.localready.criteria;
 
 import com.localready.assessment.port.CriteriaVersionProvider;
 import com.localready.evaluation.*;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Comparator;
 import java.util.List;
 
 @Component
-@Profile("!dev")
 @Transactional(readOnly = true)
 public class CriteriaVersionProviderImpl implements CriteriaVersionProvider {
     private final CriteriaVersionRepository versions;
