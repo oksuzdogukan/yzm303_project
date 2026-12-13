@@ -1,0 +1,110 @@
+@startuml
+ title Criteria management — proposed implementation design
+skinparam classAttributeIconSize 0
+package criteria {
+class CriteriaSet <<entity>> {
+ - id: Long
+ - buyerOrganizationId: Long
+ - name: String
+ - description: String
+ - archived: boolean
+ - versions: List<CriteriaSetVersion>
+ + createInitialDraft(): CriteriaSetVersion
+ + createDraftFromLatest(): CriteriaSetVersion
+ + archive(): void
+}
+class CriteriaSetVersion <<entity>> {
+ - id: Long
+ - versionNumber: int
+ - status: VersionStatus
+ - createdAt: Instant
+ - publishedAt: Instant
+ - requirements: List<Requirement>
+ + addRequirement(requirement: Requirement): void
+ + replaceRequirement(id: long, replacement: Requirement): void
+ + removeRequirement(id: long): void
+ + publish(at: Instant): void
+ + copyAsDraft(number: int, at: Instant): CriteriaSetVersion
+ - ensureEditable(): void
+}
+enum VersionStatus { 
+ DRAFT
+ PUBLISHED
+}
+class Requirement <<entity>> {
+ - id: Long
+ - name: String
+ - description: String
+ - ruleType: RuleType
+ - params: RuleParams
+ - mandatory: boolean
+ - weight: int
+ - displayOrder: int
+ + id(): Long
+ + name(): String
+ + ruleType(): RuleType
+ + params(): RuleParams
+ + mandatory(): boolean
+ + weight(): int
+}
+class CriteriaService <<service>> {
+ + createSet()
+ + createDraft()
+ + addRequirement()
+ + updateRequirement()
+ + removeRequirement()
+ + publishVersion()
+ + archiveSet()
+}
+class CriteriaController <<controller>>
+interface CriteriaSetRepository <<repository>>
+interface CriteriaVersionRepository <<repository>>
+class CriteriaVersionProviderImpl <<adapter>> {
+ + requirementsOf(versionId: long): List<RequirementSpec>
+ + ownerOrganizationOf(versionId: long): long
+}
+class RequirementCheckerImpl <<adapter>> {
+ + check(spec: RequirementSpec, ctx: EvaluationContext): RequirementResult
+}
+class CriteriaExceptionHandler <<controller advice>>
+}
+package evaluation {
+interface RequirementSpec
+class RuleParams <<value object>>
+enum RuleType
+class RuleCatalog <<Singleton>>
+class RuleEvaluatorCreator <<abstract>> {
+ + validate(params: RuleParams): void
+}
+}
+package assessment.port {
+interface CriteriaVersionProvider
+interface RequirementChecker
+}
+package shared.security {
+interface CurrentUserProvider
+}
+CriteriaSet "1" *-- "1..*" CriteriaSetVersion
+CriteriaSetVersion "1" *-- "0..*" Requirement
+CriteriaSetVersion --> VersionStatus
+RequirementSpec <|.. Requirement
+Requirement --> RuleParams
+Requirement --> RuleType
+CriteriaController --> CriteriaService
+CriteriaController --> CurrentUserProvider
+CriteriaService --> CriteriaSetRepository
+CriteriaService --> CriteriaVersionRepository
+CriteriaService ..> CriteriaSet
+CriteriaService ..> RuleCatalog
+CriteriaService ..> RuleEvaluatorCreator : validate
+CriteriaVersionProvider <|.. CriteriaVersionProviderImpl
+CriteriaVersionProviderImpl --> CriteriaVersionRepository
+RequirementChecker <|.. RequirementCheckerImpl
+RequirementCheckerImpl ..> RuleCatalog
+note right of CriteriaSetVersion
+ Published versions and their requirements
+ cannot be changed or deleted.
+ Drafts may be empty; publication requires
+ at least one valid requirement.
+end note
+@enduml

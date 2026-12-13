@@ -1,0 +1,13 @@
+@startuml
+title Criteria version lifecycle — proposed design
+[*] --> DRAFT : create initial version / copy published version
+DRAFT --> DRAFT : add / replace / remove requirement
+DRAFT --> PUBLISHED : publish [nonempty and valid]
+PUBLISHED --> PUBLISHED : read historical version
+note right of PUBLISHED
+ copyAsDraft creates a separate DRAFT object;
+ the original stays PUBLISHED.
+ At most one draft per criteria set.
+ No transition back to DRAFT.
+end note
+@enduml
