@@ -88,6 +88,11 @@ class SearchServiceTest {
             }
 
             @Override
+            public boolean isAvailableForNewApplication(long criteriaVersionId) {
+                return true;
+            }
+
+            @Override
             public long ownerOrganizationOf(long criteriaVersionId) {
                 return BUYER;
             }
