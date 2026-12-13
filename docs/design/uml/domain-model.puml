@@ -1,0 +1,51 @@
+@startuml
+title LocalReady — conceptual domain model (not as-built)
+skinparam classAttributeIconSize 0
+package organization {
+ class Organization
+ class User
+ class SupplierProfile
+ class ExperienceRecord
+ Organization "1" -- "0..*" User
+ Organization "1" -- "0..1" SupplierProfile
+ SupplierProfile "1" -- "0..*" ExperienceRecord
+}
+package document {
+ class Document
+ class DocumentType
+ DocumentType "1" -- "0..*" Document
+}
+package criteria {
+ class CriteriaSet
+ class CriteriaSetVersion
+ class Requirement
+ CriteriaSet "1" *-- "1..*" CriteriaSetVersion
+ CriteriaSetVersion "1" *-- "0..*" Requirement
+}
+package assessment {
+ class Assessment
+ class CriterionResult
+ class DocumentSnapshot
+ Assessment "1" *-- "0..*" CriterionResult
+ Assessment "1" *-- "0..*" DocumentSnapshot
+}
+package notification {
+ class Notification
+}
+package shared.audit {
+ class AuditLog
+}
+Organization "1" .. "0..*" CriteriaSet : buyer ID
+SupplierProfile "1" .. "0..*" Document : supplier reference
+SupplierProfile "1" .. "0..*" Assessment : supplier ID
+CriteriaSetVersion "1" .. "0..*" Assessment : pinned version ID
+Requirement "1" .. "0..*" CriterionResult : copied criterion ID
+Assessment ..> Notification : decision event
+Assessment ..> AuditLog : records actions
+note bottom
+ Dashed domain links represent conceptual references,
+ not cross-module JPA mappings or current foreign keys.
+ Organization membership and other module internals
+ must be verified with their owners.
+end note
+@enduml
