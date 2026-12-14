@@ -68,18 +68,18 @@ docker run --rm -v "$PWD":/app -w /app -v ~/.m2:/root/.m2 \
 
 <!-- generated:start -->
 
-**Last run:** 13/12/2026 14:12 UTC · commit `f8fa157` · **130 test runs, 130 passed, 0 failed, 0 skipped**
+**Last run:** 14/12/2026 07:49 UTC · commit `e804e4e` · **175 test runs, 175 passed, 0 failed, 0 skipped**
 
 ### Test case results
 
 | Test case | Automated by | Result |
 |---|---|---|
-| TC-01 | — | ⬜ not automated yet |
-| TC-02 | — | ⬜ not automated yet |
-| TC-03 | — | ⬜ not automated yet |
-| TC-04 | — | ⬜ not automated yet |
-| TC-05 | — | ⬜ not automated yet |
-| TC-06 | — | ⬜ not automated yet |
+| TC-01 | `DocumentValidEvaluatorTest.validDocumentIsMetWithItsExpiry` | ✅ passed |
+| TC-02 | `DocumentValidEvaluatorTest.oneDayShortOfTheMinimumIsNotMet` | ✅ passed |
+| TC-03 | `DocumentValidEvaluatorTest.noDocumentIsMissingNotAnException` | ✅ passed |
+| TC-04 | `DocumentValidEvaluatorTest.anyAlternativeDocumentIsEnough` | ✅ passed |
+| TC-05 | `ConcreteCreatorsTest.documentValidWithoutMinRemainingDaysIsRejected` | ✅ passed |
+| TC-06 | `ConcreteCreatorsTest.eachCreatorBuildsItsOwnProduct` | ✅ passed |
 | TC-07 | — | ⬜ not automated yet |
 | TC-08 | — | ⬜ not automated yet |
 | TC-09 | — | ⬜ not automated yet |
@@ -102,14 +102,21 @@ docker run --rm -v "$PWD":/app -w /app -v ~/.m2:/root/.m2 \
 | app | — | `LocalReadyApplicationTests` | 1 | 1 | ✅ passed |
 | assessment | Doğukan | `AssessmentPersistenceTest` | 1 | 1 | ✅ passed |
 | assessment | Doğukan | `AssessmentReviewTest` | 8 | 8 | ✅ passed |
-| assessment | Doğukan | `AssessmentServiceTest` | 7 | 7 | ✅ passed |
+| assessment | Doğukan | `AssessmentServiceTest` | 9 | 9 | ✅ passed |
 | assessment | Doğukan | `AssessmentTransitionTest` | 6 | 54 | ✅ passed |
 | assessment | Doğukan | `AssessmentControllerTest` | 13 | 13 | ✅ passed |
+| dev | Doğukan | `DevProfileFlowTest` | 3 | 3 | ✅ passed |
 | evaluation | Ali | `CriterionResultTest` | 2 | 2 | ✅ passed |
 | evaluation | Ali | `EvaluationContextTest` | 10 | 10 | ✅ passed |
+| evaluation | Ali | `EvaluatorContractTest` | 3 | 13 | ✅ passed |
+| evaluation | Ali | `InvalidRuleParamsExceptionTest` | 2 | 2 | ✅ passed |
 | evaluation | Ali | `RequirementResultTest` | 5 | 5 | ✅ passed |
-| evaluation | Ali | `RuleParamsTest` | 9 | 9 | ✅ passed |
+| evaluation | Ali | `RuleParamsTest` | 13 | 13 | ✅ passed |
+| evaluation | Ali | `ConcreteCreatorsTest` | 6 | 8 | ✅ passed |
 | evaluation | Ali | `RuleEvaluatorCreatorTest` | 3 | 3 | ✅ passed |
+| evaluation | Ali | `DocumentValidEvaluatorTest` | 8 | 8 | ✅ passed |
+| evaluation | Ali | `ManualCheckEvaluatorTest` | 1 | 1 | ✅ passed |
+| evaluation | Ali | `MinExperienceEvaluatorTest` | 4 | 4 | ✅ passed |
 | search | Doğukan | `SearchServiceTest` | 6 | 6 | ✅ passed |
 | search | Doğukan | `SupplierFilterTest` | 5 | 5 | ✅ passed |
 | search | Doğukan | `SearchControllerTest` | 5 | 5 | ✅ passed |
