@@ -59,8 +59,9 @@ Adding a criterion is the buyer's job: combine existing rule types with new para
 ### 2.2 `RuleParams`
 
 - Built with `RuleParams.of(Map<String, ?>)`. Unmodifiable. ✅
-- Nested lists and maps are deep-copied, so copying a published version into a draft can never change the published one. 🔄 #10
-- Accessors throw `InvalidRuleParamsException` with an English message: `requireInt`, `requireNonNegativeInt`, `requireString`, `requireStringList`; `asMap()` returns the raw values. ✅ (English messages 🔄 #9)
+- Nested lists and maps are deep-copied, so copying a published version into a draft can never change the published one. ✅ #10
+- Accessors throw `InvalidRuleParamsException` with an English message: `requireInt`, `requireNonNegativeInt`, `requireString`, `requireStringList`; `asMap()` returns the raw values. ✅
+- `InvalidRuleParamsException` extends `IllegalArgumentException`, so the API answers 400 with the message as `detail` (section 6.2). ✅ #17
 
 ### 2.3 `RequirementSpec` ✅
 
@@ -98,7 +99,7 @@ What the engine needs about one criterion. The `criteria` module's `Requirement`
 | Part | Contract | Status |
 |---|---|---|
 | `RuleEvaluatorCreator` | `type()`; `check(spec, ctx)`: builds the evaluator through the factory method `createEvaluator(params)` and runs it; `validate(params)`: the criteria module calls it before saving a requirement, so parameter rules live in one place | ✅ |
-| `DocumentValidCreator`, `MinExperienceCreator`, `ManualCheckCreator` and their evaluators | | 🔄 #9 |
+| `DocumentValidCreator`, `MinExperienceCreator`, `ManualCheckCreator` and their evaluators | Each Creator reads and checks its own parameters (section 2.1); every evaluator returns a reason for every status (`EvaluatorContractTest`) | ✅ #9 |
 | `RuleCatalog` | Eager Singleton holding an immutable `Map<RuleType, RuleEvaluatorCreator>`; `getInstance()`, `creatorFor(type)` (throws `UnknownRuleTypeException`), `supportedTypes()` | 📝 Yaman |
 
 ### 2.7 Decision policy
@@ -226,7 +227,7 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | `UnsupportedOperationException` (placeholder called) | 501 | shared | ✅ |
 | `AssessmentNotFoundException` | 404 | assessment | ✅ |
 | `IllegalStateTransitionException`, `AssessmentRuleException` | 409 | assessment | ✅ |
-| `InvalidRuleParamsException` | 400 | ❓ today it `extends RuntimeException`, so it is a **500**. Fix: extend `IllegalArgumentException` (shared → 400), or map it in the criteria advice | 📝 Ali / Yaman |
+| `InvalidRuleParamsException` | 400 | shared (it extends `IllegalArgumentException`) | ✅ #17 |
 | `UnknownRuleTypeException` | 400 when a buyer saves it; 500 during evaluation (bad stored data) | criteria | 📝 Yaman |
 | `ImmutableVersionException`, `InvalidVersionStateException` | 409 | criteria | 📝 Yaman |
 | Not found in other modules | 404 | each module, e.g. `CriteriaVersionNotFoundException` | 📝 |
@@ -292,8 +293,10 @@ Other modules add their endpoints here when they merge.
 
 | # | Question | Proposal | Needs |
 |---|---|---|---|
-| 10.2 | `InvalidRuleParamsException` returns 500 (section 6.2) | Make it extend `IllegalArgumentException` | Ali |
 | 10.3 | Should there be one shared `ResourceNotFoundException` (404) that module-specific not-found exceptions extend? | Yes, in `shared.web`; `AssessmentNotFoundException` will extend it | everyone |
 | 10.4 | When do cross-module foreign keys get added? | One migration after V2–V4 are merged | Doğukan |
 
-**Decided:** 10.1 (which criteria version a new application may use) in #12; see section 7.
+**Decided:**
+
+- 10.1 (which criteria version a new application may use) in #12; see section 7.
+- 10.2 (`InvalidRuleParamsException` answered 500) in #17: it extends `IllegalArgumentException`, so it is a 400; see section 6.2.
