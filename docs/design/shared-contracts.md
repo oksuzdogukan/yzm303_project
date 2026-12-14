@@ -230,6 +230,7 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | `InvalidRuleParamsException` | 400 | shared (it extends `IllegalArgumentException`) | ✅ #17 |
 | `UnknownRuleTypeException` | 400 when a buyer saves it; 500 during evaluation (bad stored data) | criteria | 📝 Yaman |
 | `ImmutableVersionException`, `InvalidVersionStateException` | 409 | criteria | 📝 Yaman |
+| `EmailAlreadyUsedException` (register, add reviewer) | 409 | organization (`OrganizationExceptionHandler`) | 🔄 `berivan-1` |
 | Not found in other modules | 404 | each module, e.g. `CriteriaVersionNotFoundException` | 📝 |
 
 ---

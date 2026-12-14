@@ -1,5 +1,7 @@
 package com.localready.auth;
 
+import com.localready.organization.EmailAlreadyUsedException;
+import com.localready.organization.Emails;
 import com.localready.organization.Organization;
 import com.localready.organization.OrganizationRepository;
 import com.localready.organization.OrganizationType;
@@ -35,14 +37,14 @@ public class AuthService {
     public UserResponse register(RegisterRequest request) {
         // Only suppliers and buyers can sign up themselves.
         // REVIEWER and ADMIN accounts are created by someone who is already trusted.
+        // IllegalArgumentException -> 400, EmailAlreadyUsedException -> 409 (shared-contracts.md, section 6)
         if (request.role() != Role.SUPPLIER && request.role() != Role.BUYER) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Only SUPPLIER or BUYER can self-register");
+            throw new IllegalArgumentException("Only SUPPLIER or BUYER can self-register");
         }
 
-        String email = request.email().trim().toLowerCase();
+        String email = Emails.normalize(request.email());
         if (users.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
+            throw new EmailAlreadyUsedException(email);
         }
 
         OrganizationType type = request.role() == Role.SUPPLIER
@@ -60,7 +62,7 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
-        String email = request.email().trim().toLowerCase();
+        String email = Emails.normalize(request.email());
 
         // Same message for "no such user" and "wrong password", so an attacker
         // cannot find out which e-mail addresses are registered.

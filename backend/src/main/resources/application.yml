@@ -36,3 +36,7 @@ app:
   jwt:
     secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  # First admin account, created at startup if no ADMIN exists. Blank password = do nothing.
+  admin:
+    email: ${ADMIN_EMAIL:admin@localready.local}
+    password: ${ADMIN_PASSWORD:}
