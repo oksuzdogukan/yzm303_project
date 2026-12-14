@@ -20,15 +20,9 @@ import com.localready.search.port.SupplierDirectory;
 class DevData implements SupplierFactsProvider, SupplierDirectory {
 
     static final long BUYER = 30L;
-    static final long VERSION = 20L;
     static final long YILDIZ = 10L;
     static final long DEMIR = 11L;
     static final long CAM = 12L;
-
-    // private static final List<SupplierProfile> SUPPLIERS = List.of(
-    //         new SupplierProfile(YILDIZ, "YÄ±ldÄ±z Kaynak AtÃ¶lyesi", "Welding", "Kocaeli"),
-    //         new SupplierProfile(DEMIR, "Demir Metal San.", "Welding", "Ä°stanbul"),
-    //         new SupplierProfile(CAM, "Cam Boya Ltd.", "Painting", "Kocaeli"));
 
     private static final List<SupplierProfile> SUPPLIERS = List.of(
         new SupplierProfile(YILDIZ, "Yıldız Kaynak Atölyesi", "Welding", "Kocaeli"),

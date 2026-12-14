@@ -1,11 +1,13 @@
 package com.localready.criteria;
 
-import com.localready.shared.security.*;
-import org.springframework.beans.factory.ObjectProvider;
+import com.localready.shared.security.CurrentUser;
+import com.localready.shared.security.ForbiddenException;
+import com.localready.shared.security.UserRole;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
-import java.util.*;
+import java.util.Objects;
 
 @Service
 @Transactional
@@ -13,23 +15,32 @@ public class CriteriaService {
     private final CriteriaSetRepository sets;
     private final CriteriaVersionRepository versions;
     private final RequirementRepository requirements;
-    private final ObjectProvider<CriteriaRuleValidator> validator;
+    private final CriteriaRuleValidator validator;
     private final Clock clock;
-    public CriteriaService(CriteriaSetRepository sets, CriteriaVersionRepository versions,
-                           RequirementRepository requirements, ObjectProvider<CriteriaRuleValidator> validator, Clock clock) {
-        this.sets = sets; this.versions = versions; this.requirements = requirements;
-        this.validator = validator; this.clock = clock;
+    public CriteriaService(
+        CriteriaSetRepository sets,
+        CriteriaVersionRepository versions,
+        RequirementRepository requirements,
+        CriteriaRuleValidator validator,
+        Clock clock) {
+        this.sets = sets;
+        this.versions = versions;
+        this.requirements = requirements;
+        this.validator = validator;
+        this.clock = clock;
     }
     public long createSet(CurrentUser user, String name, String description) {
         return sets.save(new CriteriaSet(buyerId(user), name, description, clock.instant())).id();
     }
     public long addRequirement(CurrentUser user, long setId, long versionId, RequirementInput input) {
         CriteriaSetVersion version = editable(user, setId, versionId);
-        validate(input); return requirements.save(version.addRequirement(input)).id();
+        validate(input);
+        return requirements.save(version.addRequirement(input)).id();
     }
     public void replaceRequirement(CurrentUser user, long setId, long versionId, long requirementId, RequirementInput input) {
         CriteriaSetVersion version = editable(user, setId, versionId);
-        validate(input); version.replaceRequirement(requirementId, input);
+        validate(input);
+        version.replaceRequirement(requirementId, input);
     }
     public void removeRequirement(CurrentUser user, long setId, long versionId, long requirementId) {
         requirements.delete(editable(user, setId, versionId).removeRequirement(requirementId));
@@ -50,16 +61,23 @@ public class CriteriaService {
         ownedLockedSet(user, setId).archive();
     }
     private void validate(RequirementInput input) {
-        if (input == null) throw new IllegalArgumentException("Requirement is required");
-        CriteriaRuleValidator v = validator.getIfAvailable();
-        if (v == null) throw new UnsupportedOperationException("Rule validation is not integrated yet");
-        v.validate(input.ruleType(), input.params());
+        if (input == null) {
+            throw new IllegalArgumentException(
+                    "Requirement input must not be null"
+            );
+        }
+
+        validator.validate(
+                input.ruleType(),
+                input.params()
+        );
     }
     private CriteriaSetVersion editable(CurrentUser user, long setId, long versionId) {
         ownedLockedSet(user, setId);
         CriteriaSetVersion version = versions.findByIdAndCriteriaSet_Id(versionId, setId)
             .orElseThrow(() -> new CriteriaVersionNotFoundException("Criteria version not found: " + versionId));
-        version.ensureEditable(); return version;
+        version.ensureEditable();
+        return version;
     }
     private CriteriaSet ownedLockedSet(CurrentUser user, long setId) {
         long owner = buyerId(user);
