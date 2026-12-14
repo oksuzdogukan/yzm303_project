@@ -1,3 +1,14 @@
 # Documents
 
 SRS, UML diagrams, design-pattern explanations, test report, AI-use log and industry visit notes go here.
+
+| Document | Owner | Content |
+|---|---|---|
+| [design/shared-contracts.md](design/shared-contracts.md) | everyone | Shared types, ports between modules, identity, errors, data rules (PR #7 / #11) |
+| [uml/assessment-state.md](uml/assessment-state.md) | Doğukan | State diagram of an assessment (guide Figure 5) |
+| [uml/sequence-evaluate-and-decide.md](uml/sequence-evaluate-and-decide.md) | Doğukan | Sequence: evaluate, judge manual criteria, decide (guide Figure 6) |
+| [uml/sequence-document-upload.md](uml/sequence-document-upload.md) | Doğukan (design), Tunahan (code) | Sequence: document upload and validation |
+| [uml/sequence-expiry-check.md](uml/sequence-expiry-check.md) | Doğukan (design), Tunahan (code) | Sequence: daily expiry check, reminders, suspension |
+| [testing/test-report.md](testing/test-report.md) | Doğukan (compiles), everyone (tests) | TC-01 … TC-20 catalog and generated results |
+
+Diagrams are written in [Mermaid](https://mermaid.js.org/); GitHub draws them in the file view. For slides, paste a block into <https://mermaid.live> and export PNG/SVG.

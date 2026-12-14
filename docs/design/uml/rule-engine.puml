@@ -1,0 +1,76 @@
+@startuml
+title Rule engine — Factory Method + Singleton (contract design)
+skinparam classAttributeIconSize 0
+class RuleCatalog <<Singleton>> {
+ - {static} INSTANCE: RuleCatalog
+ - creators: Map<RuleType, RuleEvaluatorCreator>
+ - RuleCatalog()
+ + {static} getInstance(): RuleCatalog
+ + creatorFor(type: RuleType): RuleEvaluatorCreator
+ + supportedTypes(): Set<RuleType>
+}
+abstract class RuleEvaluatorCreator <<Creator>> {
+ + {abstract} type(): RuleType
+ + check(spec: RequirementSpec, ctx: EvaluationContext): RequirementResult
+ + validate(params: RuleParams): void
+ # {abstract} createEvaluator(params: RuleParams): RequirementEvaluator
+}
+interface RequirementEvaluator <<Product>> {
+ + evaluate(ctx: EvaluationContext): RequirementResult
+}
+class DocumentValidCreator <<ConcreteCreator>>
+class MinExperienceCreator <<ConcreteCreator>>
+class ManualCheckCreator <<ConcreteCreator>>
+class DocumentValidEvaluator <<ConcreteProduct>>
+class MinExperienceEvaluator <<ConcreteProduct>>
+class ManualCheckEvaluator <<ConcreteProduct>>
+interface RequirementSpec {
+ + id(): Long
+ + name(): String
+ + ruleType(): RuleType
+ + params(): RuleParams
+ + mandatory(): boolean
+ + weight(): int
+}
+class RuleParams <<value object>>
+class EvaluationContext
+class DocumentFact
+class RequirementResult <<value object>> {
+ + status: ResultStatus
+ + reason: String
+ + requiredAction: String
+}
+enum ResultStatus {
+ MET
+ NOT_MET
+ MISSING
+ PENDING_REVIEW
+}
+enum RuleType {
+ DOCUMENT_VALID
+ MIN_EXPERIENCE_YEARS
+ MANUAL_CHECK
+}
+RuleCatalog --> "3" RuleEvaluatorCreator : immutable registry
+RuleEvaluatorCreator <|-- DocumentValidCreator
+RuleEvaluatorCreator <|-- MinExperienceCreator
+RuleEvaluatorCreator <|-- ManualCheckCreator
+RequirementEvaluator <|.. DocumentValidEvaluator
+RequirementEvaluator <|.. MinExperienceEvaluator
+RequirementEvaluator <|.. ManualCheckEvaluator
+DocumentValidCreator ..> DocumentValidEvaluator : creates
+MinExperienceCreator ..> MinExperienceEvaluator : creates
+ManualCheckCreator ..> ManualCheckEvaluator : creates
+RuleEvaluatorCreator ..> RequirementEvaluator : factory method
+RuleEvaluatorCreator ..> RequirementSpec
+RequirementSpec --> RuleParams
+RequirementSpec --> RuleType
+RequirementEvaluator ..> EvaluationContext
+RequirementEvaluator ..> RequirementResult
+EvaluationContext --> "0..*" DocumentFact
+RequirementResult --> ResultStatus
+note top of RuleCatalog
+ JDK only; no Spring or JPA.
+ Registry size reflects current three rule types.
+end note
+@enduml

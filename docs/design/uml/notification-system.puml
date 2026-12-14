@@ -1,0 +1,35 @@
+@startuml
+title Notification system — Abstract Factory (guide-based proposal)
+skinparam classAttributeIconSize 0
+class NotificationService <<Client>>
+interface NotificationFactory <<AbstractFactory>> {
+ + createFormatter(): MessageFormatter
+ + createSender(): MessageSender
+}
+class EmailNotificationFactory <<ConcreteFactory>>
+class InAppNotificationFactory <<ConcreteFactory>>
+interface MessageFormatter <<AbstractProduct>>
+interface MessageSender <<AbstractProduct>>
+class HtmlEmailFormatter <<ConcreteProduct>>
+class ShortTextFormatter <<ConcreteProduct>>
+class SmtpMessageSender <<ConcreteProduct>>
+class DatabaseMessageSender <<ConcreteProduct>>
+NotificationService --> NotificationFactory
+NotificationFactory <|.. EmailNotificationFactory
+NotificationFactory <|.. InAppNotificationFactory
+NotificationFactory ..> MessageFormatter
+NotificationFactory ..> MessageSender
+MessageFormatter <|.. HtmlEmailFormatter
+MessageFormatter <|.. ShortTextFormatter
+MessageSender <|.. SmtpMessageSender
+MessageSender <|.. DatabaseMessageSender
+EmailNotificationFactory ..> HtmlEmailFormatter : creates
+EmailNotificationFactory ..> SmtpMessageSender : creates
+InAppNotificationFactory ..> ShortTextFormatter : creates
+InAppNotificationFactory ..> DatabaseMessageSender : creates
+note bottom
+ Verify concrete signatures with Tunahan.
+ AssessmentNotifier adapter must not propagate failures
+ into the assessment transaction.
+end note
+@enduml
