@@ -348,3 +348,10 @@ fieldset {
   border-radius: 6px;
   margin: 12px 0;
 }
+
+/* ---- login / register ---- */
+
+.auth-card {
+  max-width: 420px;
+  margin: 32px auto;
+}
