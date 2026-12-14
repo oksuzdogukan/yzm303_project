@@ -1,7 +1,7 @@
 package com.localready.auth;
 
-import java.util.Map;
-import org.springframework.security.core.Authentication;
+import com.localready.shared.security.CurrentUser;
+import com.localready.shared.security.CurrentUserProvider;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -9,10 +9,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class MeController {
 
+    private final CurrentUserProvider users;
+
+    public MeController(CurrentUserProvider users) {
+        this.users = users;
+    }
+
+    /** Answers {"userId": 7, "role": "SUPPLIER", "organizationId": 3}; 401 without a valid login. */
     @GetMapping("/api/me")
-    public Map<String, String> me(Authentication authentication) {
-        String role = authentication.getAuthorities().iterator().next()
-                .getAuthority().replace("ROLE_", "");
-        return Map.of("email", authentication.getName(), "role", role);
+    public CurrentUser me() {
+        return users.current();
     }
 }
