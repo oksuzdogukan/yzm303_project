@@ -42,7 +42,8 @@ sequenceDiagram
         RC->>CAT: getInstance().creatorFor(ruleType)
         CAT-->>RC: creator
         RC->>CR: check(requirement, context)
-        CR->>E: createEvaluator(params) «create»
+        CR->>CR: createEvaluator(params) «factory method»
+        CR->>E: «create»
         CR->>E: evaluate(context)
         E-->>CR: RequirementResult (status + reason)
         CR-->>RC: RequirementResult
