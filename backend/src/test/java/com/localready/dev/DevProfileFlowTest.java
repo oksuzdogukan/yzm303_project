@@ -5,7 +5,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import com.localready.criteria.CriteriaService;
+import com.localready.criteria.RequirementInput;
+import com.localready.evaluation.RuleParams;
+import com.localready.evaluation.RuleType;
+import com.localready.shared.security.CurrentUser;
+import com.localready.shared.security.UserRole;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -20,7 +30,7 @@ import com.localready.TestcontainersConfiguration;
 /**
  * The demo scenario over HTTP with the dev profile and a real database:
  * supplier applies and submits, reviewer evaluates, accepts the manual criterion, decides.
- * Also guards the dev fakes, which the frontend relies on until the real modules are merged.
+ * Uses real persisted criteria and evaluators with the remaining dev supplier and decision fakes.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -33,11 +43,39 @@ class DevProfileFlowTest {
     private static final String REVIEWER = "REVIEWER:5:30";
 
     @Autowired MockMvc mvc;
+    @Autowired CriteriaService criteriaService;
+    @Autowired JdbcTemplate jdbc;
+    private long versionId;
+    private long manualId;
+
+    @BeforeEach
+    void createPublishedCriteria() {
+        var buyer = new CurrentUser(4L, UserRole.BUYER, 30L);
+        long setId = criteriaService.createSet(buyer, "Integration test criteria", "");
+        versionId = jdbc.queryForObject(
+                "select id from criteria_set_versions where criteria_set_id = ?", Long.class, setId);
+        add(buyer, setId, "Valid ISO 9001", RuleType.DOCUMENT_VALID,
+                Map.of("documentTypes", List.of("ISO_9001"), "minRemainingDays", 30), true, 3);
+        add(buyer, setId, "OHS certificate", RuleType.DOCUMENT_VALID,
+                Map.of("documentTypes", List.of("ISO_45001", "OHSAS_18001"), "minRemainingDays", 0), true, 3);
+        add(buyer, setId, "Experience", RuleType.MIN_EXPERIENCE_YEARS, Map.of("years", 5), true, 2);
+        manualId = add(buyer, setId, "Reference projects", RuleType.MANUAL_CHECK,
+                Map.of("guidance", "Check the reference project documents"), true, 2);
+        add(buyer, setId, "ISO 14001", RuleType.DOCUMENT_VALID,
+                Map.of("documentTypes", List.of("ISO_14001"), "minRemainingDays", 0), false, 1);
+        criteriaService.publish(buyer, setId, versionId);
+    }
+
+    private long add(CurrentUser buyer, long setId, String name, RuleType type,
+                     Map<String, ?> params, boolean mandatory, int weight) {
+        return criteriaService.addRequirement(buyer, setId, versionId,
+                new RequirementInput(name, "", type, RuleParams.of(params), mandatory, weight));
+    }
 
     @Test
     void demoScenarioEndToEnd() throws Exception {
         String created = mvc.perform(post("/api/assessments").header("X-Dev-User", SUPPLIER)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"criteriaVersionId\": 20}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"criteriaVersionId\": " + versionId + "}"))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         int id = JsonPath.read(created, "$.id");
@@ -58,7 +96,7 @@ class DevProfileFlowTest {
         mvc.perform(post(base + "/decide").header("X-Dev-User", REVIEWER))
                 .andExpect(status().isConflict());     // manual criterion still pending
 
-        mvc.perform(post(base + "/criteria/4/override").header("X-Dev-User", REVIEWER)
+        mvc.perform(post(base + "/criteria/" + manualId + "/override").header("X-Dev-User", REVIEWER)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\": \"MET\", \"reason\": \"2 similar projects verified\"}"))
                 .andExpect(status().isOk())
@@ -79,7 +117,7 @@ class DevProfileFlowTest {
     void compareShowsPreviewForSuppliersWithoutAssessment() throws Exception {
         mvc.perform(post("/api/suppliers/compare").header("X-Dev-User", "BUYER:4:30")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"criteriaVersionId\": 20, \"supplierIds\": [11, 12]}"))
+                        .content("{\"criteriaVersionId\": " + versionId + ", \"supplierIds\": [11, 12]}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.suppliers[0].source").value("PREVIEW"))
                 .andExpect(jsonPath("$.suppliers[0].allMandatoryMet").value(false))
