@@ -230,6 +230,9 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | `InvalidRuleParamsException` | 400 | shared (it extends `IllegalArgumentException`) | ✅ #17 |
 | `UnknownRuleTypeException` | 400 when a buyer saves it; 500 during evaluation (bad stored data) | criteria | 📝 Yaman |
 | `ImmutableVersionException`, `InvalidVersionStateException` | 409 | criteria | 📝 Yaman |
+| `InvalidUploadException` | 400 | shared (it extends `IllegalArgumentException`) | 🔄 `feature/document` |
+| `MaxUploadSizeExceededException` | 400 (not Spring's default 413) | document | 🔄 `feature/document` |
+| `DocumentNotFoundException` | 404 | document | 🔄 `feature/document` |
 | Not found in other modules | 404 | each module, e.g. `CriteriaVersionNotFoundException` | 📝 |
 
 ---
@@ -241,7 +244,7 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | File | Owner | Status |
 |---|---|---|
 | `V2__organization.sql` | Berivan | 🔄 branch `berivan-1` |
-| `V3__document.sql` | Tunahan | 📝 |
+| `V3__document.sql` | Tunahan | 🔄 branch `feature/document` |
 | `V4__criteria.sql` | Yaman | 📝 |
 | `V5__assessment.sql`, `V6__assessment_buyer.sql` | Doğukan | ✅ |
 
@@ -283,6 +286,9 @@ Rules:
 | `POST /api/assessments/{id}/start-review`, `/evaluate`, `/criteria/{requirementId}/override`, `/request-changes`, `/decide` | reviewer (own buyer org) | ✅ |
 | `GET /api/suppliers/search?name&sector&city&documentType*&status*` | buyer, reviewer, admin | ✅ |
 | `POST /api/suppliers/compare` `{criteriaVersionId, supplierIds[2..5]}` | buyer side, own criteria | ✅ |
+| `POST /api/documents` (multipart: `file`, `typeCode`, `issueDate`, optional `expiryDate`), `GET /api/documents` | supplier (own) | 🔄 `feature/document` |
+| `GET /api/documents/{id}`, `GET /api/documents/{id}/file` | supplier (own), admin; buyer side ❓ 10.5 | 🔄 `feature/document` |
+| `GET /api/documents/types`: document type catalog | any logged-in user | 🔄 `feature/document` |
 | `GET /api/dev/users` | dev profile only | 🔄 #8 |
 
 Other modules add their endpoints here when they merge.
@@ -295,6 +301,7 @@ Other modules add their endpoints here when they merge.
 |---|---|---|---|
 | 10.3 | Should there be one shared `ResourceNotFoundException` (404) that module-specific not-found exceptions extend? | Yes, in `shared.web`; `AssessmentNotFoundException` will extend it | everyone |
 | 10.4 | When do cross-module foreign keys get added? | One migration after V2–V4 are merged | Doğukan |
+| 10.5 | Which supplier files may buyers and reviewers open? Today: none (403) | Files of suppliers with a submitted assessment at their own buyer organization | Doğukan, Tunahan |
 
 **Decided:**
 
