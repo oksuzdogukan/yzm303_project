@@ -16,14 +16,15 @@ export class ApiError extends Error {
 }
 
 // All backend calls go through here, so login headers and error handling live in one place.
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
   const headers: Record<string, string> = { ...getSession()?.headers }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const isForm = body instanceof FormData // file upload: the browser sets the content type itself
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
 
   const response = await fetch(`/api${path}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined || isForm ? body : JSON.stringify(body),
   })
 
   if (!response.ok) {
@@ -38,6 +39,11 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     }
     throw new ApiError(response.status, detail, fields)
   }
+  return response
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const response = await send(method, path, body)
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
 }
 
@@ -45,6 +51,11 @@ export function apiGet<T>(path: string): Promise<T> {
   return request<T>('GET', path)
 }
 
+export async function apiGetFile(path: string): Promise<Blob> {
+  return (await send('GET', path)).blob()
+}
+
+/** `body` is sent as JSON, or as multipart form data if it is a FormData. */
 export function apiPost<T>(path: string, body?: unknown): Promise<T> {
   return request<T>('POST', path, body)
 }

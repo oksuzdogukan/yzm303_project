@@ -4,6 +4,7 @@ import RequireLogin from './components/RequireLogin'
 import HomePage from './pages/HomePage'
 import AssessmentDetailPage from './pages/assessments/AssessmentDetailPage'
 import AssessmentListPage from './pages/assessments/AssessmentListPage'
+import DocumentsPage from './pages/documents/DocumentsPage'
 import ComparePage from './pages/search/ComparePage'
 import SupplierSearchPage from './pages/search/SupplierSearchPage'
 
@@ -16,6 +17,7 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="assessments" element={<RequireLogin><AssessmentListPage /></RequireLogin>} />
           <Route path="assessments/:id" element={<RequireLogin><AssessmentDetailPage /></RequireLogin>} />
+          <Route path="documents" element={<RequireLogin><DocumentsPage /></RequireLogin>} />
           <Route path="suppliers" element={<RequireLogin><SupplierSearchPage /></RequireLogin>} />
           <Route path="suppliers/compare" element={<RequireLogin><ComparePage /></RequireLogin>} />
           <Route path="*" element={<p>Page not found.</p>} />
