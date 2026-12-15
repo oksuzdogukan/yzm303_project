@@ -1,12 +1,11 @@
-package com.localready.assessment.port;
 
-import java.util.List;
+
+package com.localready.assessment.port;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-import com.localready.evaluation.RequirementSpec;
 import com.localready.evaluation.policy.DecisionPolicy;
 
 /**
@@ -16,8 +15,6 @@ import com.localready.evaluation.policy.DecisionPolicy;
  * (as a Spring bean), its owner deletes the matching method here; otherwise Spring
  * reports two candidate beans at startup.
  * <ul>
- *   <li>{@link CriteriaVersionProvider}: criteria module (Yaman)</li>
- *   <li>{@link RequirementChecker}: RuleCatalog (Yaman / Ali)</li>
  *   <li>{@link DecisionPolicy}: StrictDecisionPolicy (Ali)</li>
  *   <li>{@link SupplierFactsProvider}: document + organization modules (Tunahan / Berivan)</li>
  * </ul>
@@ -25,33 +22,6 @@ import com.localready.evaluation.policy.DecisionPolicy;
 @Configuration
 @Profile("!dev")   // in the dev profile, com.localready.dev provides fakes instead
 class NotIntegratedYet {
-
-    @Bean
-    CriteriaVersionProvider criteriaVersionProvider() {
-        return new CriteriaVersionProvider() {
-            @Override
-            public List<RequirementSpec> requirementsOf(long criteriaVersionId) {
-                throw notYet("criteria");
-            }
-
-            @Override
-            public boolean isAvailableForNewApplication(long criteriaVersionId) {
-                throw notYet("criteria");
-            }
-
-            @Override
-            public long ownerOrganizationOf(long criteriaVersionId) {
-                throw notYet("criteria");
-            }
-        };
-    }
-
-    @Bean
-    RequirementChecker requirementChecker() {
-        return (requirement, context) -> {
-            throw notYet("rule engine (RuleCatalog)");
-        };
-    }
 
     @Bean
     DecisionPolicy decisionPolicy() {
