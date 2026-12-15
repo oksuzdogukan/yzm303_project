@@ -1,20 +1,34 @@
 @startuml
-title Notification system — Abstract Factory (guide-based proposal)
+title Notification system — Abstract Factory
 skinparam classAttributeIconSize 0
-class NotificationService <<Client>>
+class NotificationService <<Client>> {
+ + notifyOrganization(organizationId, notice: Notice)
+}
+interface AssessmentNotifier
+class AssessmentNotifications
+interface RecipientDirectory {
+ + usersOf(organizationId): List<Recipient>
+}
 interface NotificationFactory <<AbstractFactory>> {
  + createFormatter(): MessageFormatter
  + createSender(): MessageSender
 }
 class EmailNotificationFactory <<ConcreteFactory>>
 class InAppNotificationFactory <<ConcreteFactory>>
-interface MessageFormatter <<AbstractProduct>>
-interface MessageSender <<AbstractProduct>>
+interface MessageFormatter <<AbstractProduct>> {
+ + format(notice: Notice): Message
+}
+interface MessageSender <<AbstractProduct>> {
+ + send(recipient: Recipient, message: Message)
+}
 class HtmlEmailFormatter <<ConcreteProduct>>
 class ShortTextFormatter <<ConcreteProduct>>
 class SmtpMessageSender <<ConcreteProduct>>
 class DatabaseMessageSender <<ConcreteProduct>>
-NotificationService --> NotificationFactory
+AssessmentNotifier <|.. AssessmentNotifications
+AssessmentNotifications --> NotificationService : after commit
+NotificationService --> RecipientDirectory
+NotificationService --> "1..*" NotificationFactory
 NotificationFactory <|.. EmailNotificationFactory
 NotificationFactory <|.. InAppNotificationFactory
 NotificationFactory ..> MessageFormatter
@@ -28,8 +42,8 @@ EmailNotificationFactory ..> SmtpMessageSender : creates
 InAppNotificationFactory ..> ShortTextFormatter : creates
 InAppNotificationFactory ..> DatabaseMessageSender : creates
 note bottom
- Verify concrete signatures with Tunahan.
- AssessmentNotifier adapter must not propagate failures
- into the assessment transaction.
+ AssessmentNotifications sends only after the assessment
+ transaction has committed. NotificationService logs
+ failures and never throws.
 end note
 @enduml

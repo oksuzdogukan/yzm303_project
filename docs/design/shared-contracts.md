@@ -154,7 +154,8 @@ A **port** is an interface owned by the module that *uses* it and implemented by
 | `evaluation.policy.DecisionPolicy` | section 2.7 | assessment | Ali (`StrictDecisionPolicy`) | ✅ port · 📝 impl |
 | `assessment.port.SupplierFactsProvider` | `SupplierFacts factsOf(long supplierId)` → current documents as `DocumentSnapshot(documentId, typeCode, issueDate, expiryDate, sha256)` + experience years (`Integer`, `null` if unknown) | assessment, search | document (Tunahan) + organization (Berivan) | ✅ port · 📝 impl |
 | `search.port.SupplierDirectory` | `List<SupplierProfile> allSuppliers()`, `Optional<SupplierProfile> find(long id)`; `SupplierProfile(id, name, sector, city)` | search | organization (Berivan) | ✅ port · 📝 impl |
-| `assessment.port.AssessmentNotifier` | `decided(a)`, `changesRequested(a)`, `suspended(a)`. **Must not throw**: it runs inside the assessment's transaction, and an exception would roll back the reviewer's decision | assessment | notification (Tunahan) | ✅ port · 📝 impl |
+| `assessment.port.AssessmentNotifier` | `decided(a)`, `changesRequested(a)`, `suspended(a)`. **Must not throw**: it runs inside the assessment's transaction, and an exception would roll back the reviewer's decision. The implementation only publishes an event and sends after the commit | assessment | notification (Tunahan) | ✅ port · 🔄 `feature/notification` |
+| `notification.port.RecipientDirectory` | `List<Recipient> usersOf(long organizationId)` → `Recipient(userId, email)` of the enabled users of a company. Until it is implemented, notifications are logged as failed and nobody is notified | notification | organization (Berivan) | 🔄 `feature/notification` port · 📝 impl |
 | `shared.security.CurrentUserProvider` | section 3 | every controller | auth (Berivan) | ✅ port · 📝 impl |
 
 **Calls into the assessment module** (Tunahan's expiry job):
@@ -226,6 +227,7 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | `ObjectOptimisticLockingFailureException` (two users saved at once) | 409 | shared | ✅ |
 | `UnsupportedOperationException` (placeholder called) | 501 | shared | ✅ |
 | `AssessmentNotFoundException` | 404 | assessment | ✅ |
+| `NotificationNotFoundException` | 404 | notification | 🔄 `feature/notification` |
 | `IllegalStateTransitionException`, `AssessmentRuleException` | 409 | assessment | ✅ |
 | `InvalidRuleParamsException` | 400 | shared (it extends `IllegalArgumentException`) | ✅ #17 |
 | `UnknownRuleTypeException` | 400 when a buyer saves it; 500 during evaluation (bad stored data) | criteria | 📝 Yaman |
@@ -244,6 +246,7 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | `V3__document.sql` | Tunahan | 📝 |
 | `V4__criteria.sql` | Yaman | 📝 |
 | `V5__assessment.sql`, `V6__assessment_buyer.sql` | Doğukan | ✅ |
+| `V7__notification.sql` | Tunahan | 🔄 `feature/notification` |
 
 Rules:
 - Never edit a merged migration; add a new file.
@@ -281,6 +284,7 @@ Rules:
 | `POST /api/assessments` `{criteriaVersionId}`, `/{id}/submit`, `/resubmit`, `/reopen` | supplier (own) | ✅ · apply: unknown version 400, version not open 409 (🔄 #12) |
 | `GET /api/criteria-sets?open=true`: open criteria sets with their latest published version id, for the apply screen (path to be fixed by Yaman) | supplier | 📝 Yaman |
 | `POST /api/assessments/{id}/start-review`, `/evaluate`, `/criteria/{requirementId}/override`, `/request-changes`, `/decide` | reviewer (own buyer org) | ✅ |
+| `GET /api/notifications`, `POST /api/notifications/{id}/read` | any logged-in user (own) | 🔄 `feature/notification` |
 | `GET /api/suppliers/search?name&sector&city&documentType*&status*` | buyer, reviewer, admin | ✅ |
 | `POST /api/suppliers/compare` `{criteriaVersionId, supplierIds[2..5]}` | buyer side, own criteria | ✅ |
 | `GET /api/dev/users` | dev profile only | 🔄 #8 |
