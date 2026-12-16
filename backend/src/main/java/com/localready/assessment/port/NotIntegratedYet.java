@@ -6,8 +6,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-import com.localready.evaluation.policy.DecisionPolicy;
-
 /**
  * Temporary stand-ins so the application starts before the other modules are merged.
  *
@@ -15,20 +13,12 @@ import com.localready.evaluation.policy.DecisionPolicy;
  * (as a Spring bean), its owner deletes the matching method here; otherwise Spring
  * reports two candidate beans at startup.
  * <ul>
- *   <li>{@link DecisionPolicy}: StrictDecisionPolicy (Ali)</li>
  *   <li>{@link SupplierFactsProvider}: document + organization modules (Tunahan / Berivan)</li>
  * </ul>
  */
 @Configuration
 @Profile("!dev")   // in the dev profile, com.localready.dev provides fakes instead
 class NotIntegratedYet {
-
-    @Bean
-    DecisionPolicy decisionPolicy() {
-        return results -> {
-            throw notYet("decision policy (StrictDecisionPolicy)");
-        };
-    }
 
     @Bean
     SupplierFactsProvider supplierFactsProvider() {
