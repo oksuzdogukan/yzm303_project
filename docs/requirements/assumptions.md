@@ -42,9 +42,9 @@ Findings come from the site visit report. Do not invent findings.
 
 | ID | Assumption | Source | In code | Status |
 |---|---|---|---|---|
-| A-11 | If any mandatory criterion is not met or missing, the decision is NOT QUALIFIED; there is no conditional approval. | Guide §3.2 (`StrictDecisionPolicy`) | Not yet | Open |
-| A-12 | An optional criterion does not change the decision; it only lowers the comparison score. | Guide §3.2 | Not yet | Open |
-| A-13 | If a mandatory manual criterion is still under review, the decision is pending review too. | Our decision | Not yet | Open |
+| A-11 | If any mandatory criterion is not met or missing, the decision is NOT QUALIFIED; there is no conditional approval. | Guide §3.2 (`StrictDecisionPolicy`) | `StrictDecisionPolicy` | Open |
+| A-12 | An optional criterion does not change the decision; it only lowers the comparison score. | Guide §3.2 | `StrictDecisionPolicy` | Open |
+| A-13 | While any criterion, mandatory or optional, is still under review, no decision is made: the reviewer judges it first. | Our decision | `Assessment.decide` (409), `StrictDecisionPolicy` | Open |
 
 ## Questions for the site visit
 
