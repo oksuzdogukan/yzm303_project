@@ -39,6 +39,8 @@ app:
     from: ${MAIL_FROM:no-reply@localready.local}
   storage:
     root: ${STORAGE_ROOT:./data/uploads}
+  expiry-check:
+    cron: ${EXPIRY_CHECK_CRON:0 0 6 * * *}   # daily document expiry job (FR-11); "-" = off
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
   jwt:

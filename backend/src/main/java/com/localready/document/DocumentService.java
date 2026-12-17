@@ -1,6 +1,7 @@
 package com.localready.document;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -74,6 +75,23 @@ public class DocumentService {
         return ofSupplier(supplierId).stream()
                 .filter(document -> seenTypes.add(document.typeCode()))
                 .toList();
+    }
+
+    /** Current documents (see {@link #currentOf}) that expire between the two days, both included. */
+    public List<Document> currentExpiringBetween(LocalDate from, LocalDate to) {
+        return documents.findByExpiryDateBetweenOrderByIdAsc(from, to).stream()
+                .filter(this::isCurrent)
+                .toList();
+    }
+
+    /** Suppliers with at least one document that expired before this day (current or not). */
+    public List<Long> suppliersWithExpiryBefore(LocalDate day) {
+        return documents.suppliersWithExpiryBefore(day);
+    }
+
+    private boolean isCurrent(Document document) {
+        return currentOf(document.supplierId()).stream()
+                .anyMatch(current -> current.id().equals(document.id()));
     }
 
     public byte[] contentOf(Document document) {

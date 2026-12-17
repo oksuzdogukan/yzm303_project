@@ -161,6 +161,7 @@ A **port** is an interface owned by the module that *uses* it and implemented by
 **Calls into the assessment module** (Tunahan's expiry job):
 - `AssessmentService.qualifiedOf(supplierId)`: the assessments to check.
 - `AssessmentService.suspend(id, reason, null)`: when a mandatory document expired (`null` actor = system).
+- The job also reads `CriteriaVersionProvider.requirementsOf` to find the mandatory document criteria. 🔄 `document.expiry.ExpiryCheckJob` on `feature/expiry-check` (rules: `docs/uml/sequence-expiry-check.md`).
 
 ### Development profile
 
@@ -251,6 +252,7 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | `V4__criteria.sql` | Yaman | 📝 |
 | `V5__assessment.sql`, `V6__assessment_buyer.sql` | Doğukan | ✅ |
 | `V7__notification.sql` | Tunahan | 🔄 `feature/notification` |
+| `V8__expiry_reminder.sql` | Tunahan | 🔄 `feature/expiry-check` |
 
 Rules:
 - Never edit a merged migration; add a new file.
