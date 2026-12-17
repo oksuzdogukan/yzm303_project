@@ -1,5 +1,5 @@
-import { NavLink, Outlet } from 'react-router'
-import { useSession } from '../auth/session'
+import { NavLink, Outlet, useNavigate } from 'react-router'
+import { setSession, useSession } from '../auth/session'
 import { roleLabel } from '../labels'
 import DevUserSwitcher from './DevUserSwitcher'
 import { useNotifications } from '../notifications/useNotifications'
@@ -8,7 +8,15 @@ import { useNotifications } from '../notifications/useNotifications'
 export default function Layout() {
   const notifications = useNotifications()
   const session = useSession()
+  const navigate = useNavigate()
   const role = session?.role
+  // A real login carries a JWT; the dev user switcher uses the X-Dev-User header instead.
+  const realLogin = Boolean(session?.headers.Authorization)
+
+  function logout() {
+    setSession(null)
+    navigate('/login')
+  }
 
   return (
     <>
@@ -19,6 +27,7 @@ export default function Layout() {
         <nav>
           {role && <NavLink to="/assessments">{role === 'SUPPLIER' ? 'My applications' : 'Applications'}</NavLink>}
           {role && role !== 'SUPPLIER' && <NavLink to="/suppliers">Find suppliers</NavLink>}
+          {role && role !== 'ADMIN' && <NavLink to="/team">My team</NavLink>}
         </nav>
         <div className="topbar-user">
           {session && (
@@ -32,6 +41,13 @@ export default function Layout() {
               {session.label} <small>({roleLabel[session.role]})</small>
             </span>
           )}
+          {realLogin && (
+            <button className="secondary small" onClick={logout}>
+              Log out
+            </button>
+          )}
+          {!session && <NavLink to="/login">Log in</NavLink>}
+          {!session && <NavLink to="/register">Register</NavLink>}
           <DevUserSwitcher />
         </div>
       </header>

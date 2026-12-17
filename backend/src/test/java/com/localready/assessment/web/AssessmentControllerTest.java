@@ -17,6 +17,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -41,6 +42,9 @@ import com.localready.shared.security.UserRole;
 
 /** HTTP layer only: the service is mocked. Checks access rules, validation and error codes. */
 @WebMvcTest(AssessmentController.class)
+// Security filters off: this test checks the controller with a fake CurrentUserProvider.
+// Login itself is tested in auth.JwtSecurityTest.
+@AutoConfigureMockMvc(addFilters = false)
 @Import(AssessmentAccess.class)
 class AssessmentControllerTest {
 

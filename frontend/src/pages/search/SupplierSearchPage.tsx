@@ -2,6 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import type { AssessmentStatus } from '../../api/assessments'
 import { searchSuppliers, type SearchForm, type SupplierMatch } from '../../api/search'
+import { listOwnCriteriaSets } from '../../api/criteria'
+import { useSession } from '../../auth/session'
+import { useLoad } from '../../useLoad'
 import ErrorMessage from '../../components/ErrorMessage'
 import { AssessmentBadge } from '../../components/StatusBadge'
 import { assessmentStatusLabel } from '../../labels'
@@ -129,10 +132,7 @@ export default function SupplierSearchPage() {
             </table>
           )}
           <div className="card inline-form">
-            <label>
-              Criteria version to compare against
-              <input type="number" min={1} value={versionId} onChange={(e) => setVersionId(e.target.value)} placeholder="e.g. 20" />
-            </label>
+            <CompareVersionField value={versionId} onChange={setVersionId} />
             <button
               disabled={!canCompare}
               onClick={() => navigate(`/suppliers/compare?version=${versionId}&ids=${selected.join(',')}`)}
@@ -144,5 +144,40 @@ export default function SupplierSearchPage() {
         </>
       )}
     </>
+  )
+}
+
+/**
+ * Buyers pick one of their own published criteria sets. Reviewers and admins cannot list
+ * criteria sets yet (the criteria API is buyer only), so they type the version id.
+ */
+function CompareVersionField({ value, onChange }: { value: string; onChange: (versionId: string) => void }) {
+  const session = useSession()
+  const isBuyer = session?.role === 'BUYER'
+  const ownSets = useLoad(() => (isBuyer ? listOwnCriteriaSets() : Promise.resolve([])), session?.label ?? '')
+  const published = ownSets.data?.filter((set) => set.latestPublishedVersionId !== null) ?? []
+
+  if (!isBuyer) {
+    return (
+      <label>
+        Criteria version id to compare against
+        <input type="number" min={1} value={value} onChange={(e) => onChange(e.target.value)} />
+      </label>
+    )
+  }
+  return (
+    <label>
+      Criteria set to compare against
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{ownSets.loading ? 'Loading…' : 'Choose a criteria set'}</option>
+        {published.map((set) => (
+          <option key={set.id} value={set.latestPublishedVersionId ?? ''}>
+            {set.name}
+            {set.archived ? ' (archived)' : ''}
+          </option>
+        ))}
+      </select>
+      <ErrorMessage error={ownSets.error} />
+    </label>
   )
 }

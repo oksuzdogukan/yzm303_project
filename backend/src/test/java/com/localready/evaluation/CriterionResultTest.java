@@ -7,14 +7,14 @@ import org.junit.jupiter.api.Test;
 class CriterionResultTest {
 
     private final TestRequirement references = new TestRequirement(
-            7L, "Referans projeler", RuleType.MANUAL_CHECK, RuleParams.empty(), false, 1);
+            7L, "Reference projects", RuleType.MANUAL_CHECK, RuleParams.empty(), false, 1);
 
     @Test
     void automaticResultCopiesTheCriterion() {
         var row = CriterionResult.automatic(references, RequirementResult.pendingReview("Awaiting review"));
 
         assertThat(row.requirementId()).isEqualTo(7L);
-        assertThat(row.name()).isEqualTo("Referans projeler");
+        assertThat(row.name()).isEqualTo("Reference projects");
         assertThat(row.ruleType()).isEqualTo(RuleType.MANUAL_CHECK);
         assertThat(row.mandatory()).isFalse();
         assertThat(row.weight()).isEqualTo(1);

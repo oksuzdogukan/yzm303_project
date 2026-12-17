@@ -3,6 +3,7 @@ import com.localready.criteria.*;
 import com.localready.shared.security.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -13,6 +14,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 import com.localready.criteria.web.CriteriaResponses.OpenSet;
 @WebMvcTest(CriteriaController.class)
+// Security filters off: this test checks the controller with a fake CurrentUserProvider.
+// Login itself is tested in auth.JwtSecurityTest.
+@AutoConfigureMockMvc(addFilters = false)
 class CriteriaControllerTest {
     @Autowired MockMvc mvc;
     @MockitoBean CriteriaService service;
