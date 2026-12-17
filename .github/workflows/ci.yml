@@ -1,0 +1,59 @@
+# Her PR'da ve main'e her push'ta backend testlerini ve frontend build'ini çalıştırır.
+# Kırmızı CI ile merge yapılmaz (README > Git workflow).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (Java 21, Maven)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # mvnw Windows'tan çalıştırma izni olmadan commit edilmiş olabilir
+      - run: chmod +x mvnw
+
+      # Testcontainers, GitHub'ın Ubuntu makinesindeki Docker'ı kullanır
+      - name: Testler
+        run: ./mvnw -B test
+
+      - name: Test raporu
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: backend/target/surefire-reports/
+
+  frontend:
+    name: Frontend (Node 24)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Build (TypeScript kontrolü dahil)
+        run: npm run build

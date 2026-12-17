@@ -155,7 +155,7 @@ A **port** is an interface owned by the module that *uses* it and implemented by
 | `assessment.port.SupplierFactsProvider` | `SupplierFacts factsOf(long supplierId)` → current documents as `DocumentSnapshot(documentId, typeCode, issueDate, expiryDate, sha256)` + experience years (`Integer`, `null` if unknown) | assessment, search | document (Tunahan) + organization (Berivan) | ✅ port · 📝 impl |
 | `search.port.SupplierDirectory` | `List<SupplierProfile> allSuppliers()`, `Optional<SupplierProfile> find(long id)`; `SupplierProfile(id, name, sector, city)` | search | organization (Berivan) | ✅ port · 📝 impl |
 | `assessment.port.AssessmentNotifier` | `decided(a)`, `changesRequested(a)`, `suspended(a)`. **Must not throw**: it runs inside the assessment's transaction, and an exception would roll back the reviewer's decision | assessment | notification (Tunahan) | ✅ port · 📝 impl |
-| `shared.security.CurrentUserProvider` | section 3 | every controller | auth (Berivan) | ✅ port · 📝 impl |
+| `shared.security.CurrentUserProvider` | section 3 | every controller | auth (Berivan) | ✅ port · 🔄 impl `auth.JwtCurrentUserProvider` (branch `berivan-1`) |
 
 **Calls into the assessment module** (Tunahan's expiry job):
 - `AssessmentService.qualifiedOf(supplierId)`: the assessments to check.
@@ -230,6 +230,7 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | `InvalidRuleParamsException` | 400 | shared (it extends `IllegalArgumentException`) | ✅ #17 |
 | `UnknownRuleTypeException` | 400 when a buyer saves it; 500 during evaluation (bad stored data) | criteria | 📝 Yaman |
 | `ImmutableVersionException`, `InvalidVersionStateException` | 409 | criteria | 📝 Yaman |
+| `EmailAlreadyUsedException` (register, add reviewer) | 409 | organization (`OrganizationExceptionHandler`) | 🔄 `berivan-1` |
 | Not found in other modules | 404 | each module, e.g. `CriteriaVersionNotFoundException` | 📝 |
 
 ---
