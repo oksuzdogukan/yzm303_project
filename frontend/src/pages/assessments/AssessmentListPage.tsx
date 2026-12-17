@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { applyTo, listAssessments } from '../../api/assessments'
+import { listOpenCriteriaSets } from '../../api/criteria'
 import { useSession } from '../../auth/session'
 import { AssessmentBadge } from '../../components/StatusBadge'
 import ErrorMessage from '../../components/ErrorMessage'
@@ -52,8 +53,11 @@ export default function AssessmentListPage() {
   )
 }
 
+/** Only open criteria sets are offered: their latest published version (issue #12). */
 function ApplyForm() {
   const navigate = useNavigate()
+  const session = useSession()
+  const openSets = useLoad(listOpenCriteriaSets, session?.label ?? '')
   const [versionId, setVersionId] = useState('')
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -75,20 +79,21 @@ function ApplyForm() {
   return (
     <form className="card inline-form" onSubmit={submit}>
       <label>
-        Criteria version to apply for
-        <input
-          type="number"
-          min={1}
-          required
-          value={versionId}
-          onChange={(e) => setVersionId(e.target.value)}
-          placeholder="e.g. 20"
-        />
+        Criteria set to apply for
+        <select required value={versionId} onChange={(e) => setVersionId(e.target.value)}>
+          <option value="">{openSets.loading ? 'Loading…' : 'Choose a criteria set'}</option>
+          {openSets.data?.map((set) => (
+            <option key={set.id} value={set.latestPublishedVersionId}>
+              {set.name} (v{set.versionNumber})
+            </option>
+          ))}
+        </select>
       </label>
-      <button type="submit" disabled={busy}>
+      <button type="submit" disabled={busy || !versionId}>
         Create application
       </button>
-      <ErrorMessage error={error} />
+      {openSets.data?.length === 0 && <p className="muted">No criteria set is open for applications.</p>}
+      <ErrorMessage error={openSets.error ?? error} />
     </form>
   )
 }
