@@ -16,7 +16,6 @@ import com.localready.evaluation.policy.DecisionPolicy;
  * reports two candidate beans at startup.
  * <ul>
  *   <li>{@link DecisionPolicy}: StrictDecisionPolicy (Ali)</li>
- *   <li>{@link SupplierFactsProvider}: document + organization modules (Tunahan / Berivan)</li>
  * </ul>
  */
 @Configuration
@@ -27,13 +26,6 @@ class NotIntegratedYet {
     DecisionPolicy decisionPolicy() {
         return results -> {
             throw notYet("decision policy (StrictDecisionPolicy)");
-        };
-    }
-
-    @Bean
-    SupplierFactsProvider supplierFactsProvider() {
-        return supplierId -> {
-            throw notYet("document / organization");
         };
     }
 

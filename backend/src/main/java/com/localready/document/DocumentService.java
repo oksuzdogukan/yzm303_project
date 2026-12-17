@@ -1,7 +1,9 @@
 package com.localready.document;
 
 import java.time.Clock;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
@@ -61,6 +63,17 @@ public class DocumentService {
     /** Newest first. */
     public List<Document> ofSupplier(long supplierId) {
         return documents.findBySupplierIdOrderByIdDesc(supplierId);
+    }
+
+    /**
+     * The supplier's current documents: the newest upload of each document type, newest first.
+     * An older upload of the same type is history (it may still be the copy an old assessment used).
+     */
+    public List<Document> currentOf(long supplierId) {
+        Set<String> seenTypes = new HashSet<>();
+        return ofSupplier(supplierId).stream()
+                .filter(document -> seenTypes.add(document.typeCode()))
+                .toList();
     }
 
     public byte[] contentOf(Document document) {
