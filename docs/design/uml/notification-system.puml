@@ -9,6 +9,7 @@ class AssessmentNotifications
 interface RecipientDirectory {
  + usersOf(organizationId): List<Recipient>
 }
+class OrganizationRecipients
 interface NotificationFactory <<AbstractFactory>> {
  + createFormatter(): MessageFormatter
  + createSender(): MessageSender
@@ -28,6 +29,7 @@ class DatabaseMessageSender <<ConcreteProduct>>
 AssessmentNotifier <|.. AssessmentNotifications
 AssessmentNotifications --> NotificationService : after commit
 NotificationService --> RecipientDirectory
+RecipientDirectory <|.. OrganizationRecipients
 NotificationService --> "1..*" NotificationFactory
 NotificationFactory <|.. EmailNotificationFactory
 NotificationFactory <|.. InAppNotificationFactory
