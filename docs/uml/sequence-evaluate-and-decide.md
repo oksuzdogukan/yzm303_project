@@ -91,8 +91,9 @@ sequenceDiagram
     participant P as DecisionPolicy<br/>(StrictDecisionPolicy)
     participant A as Assessment
     participant AU as AuditService
-    participant N as AssessmentNotifier<br/>(notification module, planned)
-    participant NF as NotificationFactory «AbstractFactory»<br/>(planned)
+    participant N as AssessmentNotifier<br/>(AssessmentNotifications)
+    participant NS as NotificationService
+    participant NF as NotificationFactory «AbstractFactory»
 
     R->>C: POST /api/assessments/{id}/decide
     Note over C: same access check as in diagram 1
@@ -106,8 +107,13 @@ sequenceDiagram
     Note right of A: state transition IN_REVIEW → QUALIFIED / NOT_QUALIFIED<br/>(checks the same rules again)
     S->>AU: record(..., DECIDED, reviewerId, summary)
     S->>N: decided(assessment)
-    N->>NF: createFormatter(), createSender()
-    N->>N: format + send (must not throw)
+    N->>N: publish event (nothing is sent yet)
+    Note over S,N: transaction commits
+    N->>NS: notifyOrganization(supplierId, notice)
+    loop each channel family (e-mail, in-app) and each user
+        NS->>NF: createFormatter(), createSender()
+        NS->>NS: format + send (a failure is logged, never thrown)
+    end
     S-->>C: assessment
     C-->>R: 200 OK + decision and reasons
 ```
@@ -117,4 +123,4 @@ sequenceDiagram
 - The controller never decides anything: who is calling, may they do it (`AssessmentAccess`), then one service call.
 - `AssessmentService` knows only interfaces (`RequirementChecker`, `DecisionPolicy`, the providers): DIP. Its unit test replaces all of them with fakes.
 - The engine loop never uses `switch` on the rule type: the catalog returns the Creator, the Creator's factory method builds the Evaluator (Factory Method, not Simple Factory).
-- Everything in one request runs in one transaction: if the audit write fails, the evaluation is not saved either.
+- Everything in one request runs in one transaction: if the audit write fails, the evaluation is not saved either. Notifications are the exception: they are sent after the commit, so a failing mail server cannot undo a decision and a rolled back decision is never announced.
