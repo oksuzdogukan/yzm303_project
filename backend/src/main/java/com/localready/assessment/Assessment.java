@@ -177,6 +177,28 @@ public class Assessment {
      */
     public void decide(boolean qualified, String summary, Instant at) {
         AssessmentStatus target = qualified ? QUALIFIED : NOT_QUALIFIED;
+        requireDecidable(target);
+        if (summary == null || summary.isBlank()) {
+            throw new IllegalArgumentException("Every decision needs a summary");
+        }
+        moveTo(target);
+        this.qualified = qualified;
+        this.decisionSummary = summary;
+        this.decidedAt = Objects.requireNonNull(at, "at");
+        this.changeRequestNote = null;
+    }
+
+    /**
+     * Throws unless a decision can be made now: the assessment is in review, it was evaluated,
+     * and no criterion waits for the reviewer. {@link #decide} checks the same; the service calls
+     * this first, so the {@code DecisionPolicy} never sees an unevaluated assessment or a
+     * PENDING_REVIEW result (the policy's contract).
+     */
+    public void requireReadyToDecide() {
+        requireDecidable(QUALIFIED);   // QUALIFIED and NOT_QUALIFIED are allowed from the same status
+    }
+
+    private void requireDecidable(AssessmentStatus target) {
         if (status != IN_REVIEW) {
             throw new IllegalStateTransitionException(status, target);
         }
@@ -189,14 +211,6 @@ public class Assessment {
         if (pending > 0) {
             throw new AssessmentRuleException(pending + " criteria still wait for the reviewer");
         }
-        if (summary == null || summary.isBlank()) {
-            throw new IllegalArgumentException("Every decision needs a summary");
-        }
-        moveTo(target);
-        this.qualified = qualified;
-        this.decisionSummary = summary;
-        this.decidedAt = Objects.requireNonNull(at, "at");
-        this.changeRequestNote = null;
     }
 
     /** A mandatory document of a qualified supplier expired. QUALIFIED -> SUSPENDED. */

@@ -38,13 +38,14 @@ Findings come from the site visit report. Do not invent findings.
 | A-9 | Reasons use the document type code (`ISO_9001`). The display name ("ISO 9001") will come from the document type catalog later. | Our decision | `DocumentValidEvaluator` | Open |
 | A-10 | Dates in reasons use the same format as the UI (14/08/2027). Day counts are calendar days, and "today" comes from the server clock (`Clock`). | Our decision (matches `formatDate` in the frontend), NFR-06 | `DocumentValidEvaluator`, `EvaluationContext` | Open |
 
-## Decision policy (to be coded in step 3)
+## Decision policy
 
 | ID | Assumption | Source | In code | Status |
 |---|---|---|---|---|
 | A-11 | If any mandatory criterion is not met or missing, the decision is NOT QUALIFIED; there is no conditional approval. | Guide §3.2 (`StrictDecisionPolicy`) | `StrictDecisionPolicy` | Open |
 | A-12 | An optional criterion does not change the decision; it only lowers the comparison score. | Guide §3.2 | `StrictDecisionPolicy` | Open |
 | A-13 | While any criterion, mandatory or optional, is still under review, no decision is made: the reviewer judges it first. | Our decision | `Assessment.decide` (409), `StrictDecisionPolicy` | Open |
+| A-14 | A version with only optional criteria qualifies every supplier: nothing mandatory can fail. A buyer may publish one on purpose, to compare suppliers without filtering anyone. | Follows from A-11 and A-12 (raised in the #20 review) | `StrictDecisionPolicy`; `CriteriaSetVersion.publish` allows it | Open |
 
 ## Questions for the site visit
 
@@ -58,3 +59,4 @@ Add these to the site visit question list. Each one checks one or more of the as
 6. If a mandatory requirement is missing, do you reject the supplier or approve them on conditions? (A-11)
 7. Do optional requirements affect the decision, or only how you rank suppliers? (A-12)
 8. How often, and for what reasons, does a reviewer change an automatic result? (A-8, A-13)
+9. Would you use a list with no mandatory requirement, only preferred ones? If so, should everyone who applies with it count as qualified, or must a list have at least one mandatory requirement? (A-14)

@@ -126,6 +126,7 @@ public class AssessmentService {
     /** Final decision from the effective results through the decision policy (FR-10). */
     public Assessment decide(long id, long reviewerId) {
         Assessment assessment = load(id);
+        assessment.requireReadyToDecide();   // before the policy: it must not see PENDING_REVIEW
         Decision decision = decisionPolicy.decide(assessment.effectiveResults());
         assessment.decide(decision.qualified(), decision.summary(), clock.instant());
         record(assessment, AuditAction.DECIDED, reviewerId, decision.summary());

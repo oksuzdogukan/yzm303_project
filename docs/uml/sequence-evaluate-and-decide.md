@@ -88,7 +88,7 @@ sequenceDiagram
     actor R as Reviewer (React UI)
     participant C as AssessmentController
     participant S as AssessmentService
-    participant P as DecisionPolicy<br/>(StrictDecisionPolicy, planned)
+    participant P as DecisionPolicy<br/>(StrictDecisionPolicy)
     participant A as Assessment
     participant AU as AuditService
     participant N as AssessmentNotifier<br/>(notification module, planned)
@@ -97,11 +97,13 @@ sequenceDiagram
     R->>C: POST /api/assessments/{id}/decide
     Note over C: same access check as in diagram 1
     C->>S: decide(id, reviewerId)
+    S->>A: requireReadyToDecide()
+    Note right of A: 409 if not in review, not evaluated,<br/>or a criterion is PENDING_REVIEW
     S->>A: effectiveResults()
     S->>P: decide(results)
     P-->>S: Decision(qualified, summary)
     S->>A: decide(qualified, summary, now)
-    Note right of A: state transition IN_REVIEW → QUALIFIED / NOT_QUALIFIED<br/>409 if not evaluated or a criterion is PENDING_REVIEW
+    Note right of A: state transition IN_REVIEW → QUALIFIED / NOT_QUALIFIED<br/>(checks the same rules again)
     S->>AU: record(..., DECIDED, reviewerId, summary)
     S->>N: decided(assessment)
     N->>NF: createFormatter(), createSender()
