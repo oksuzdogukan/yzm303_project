@@ -2,6 +2,9 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import Layout from './components/Layout'
 import RequireLogin from './components/RequireLogin'
 import HomePage from './pages/HomePage'
+import LoginPage from './pages/auth/LoginPage'
+import RegisterPage from './pages/auth/RegisterPage'
+import TeamPage from './pages/organization/TeamPage'
 import AssessmentDetailPage from './pages/assessments/AssessmentDetailPage'
 import AssessmentListPage from './pages/assessments/AssessmentListPage'
 import DocumentsPage from './pages/documents/DocumentsPage'
@@ -15,6 +18,9 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
+          <Route path="team" element={<RequireLogin><TeamPage /></RequireLogin>} />
           <Route path="assessments" element={<RequireLogin><AssessmentListPage /></RequireLogin>} />
           <Route path="assessments/:id" element={<RequireLogin><AssessmentDetailPage /></RequireLogin>} />
           <Route path="documents" element={<RequireLogin><DocumentsPage /></RequireLogin>} />
