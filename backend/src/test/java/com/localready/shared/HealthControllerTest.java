@@ -11,12 +11,16 @@ import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(HealthController.class)
+// Security filters off: this test checks the controller with a fake CurrentUserProvider.
+// Login itself is tested in auth.JwtSecurityTest.
+@AutoConfigureMockMvc(addFilters = false)
 @Import(HealthControllerTest.FixedClock.class)
 class HealthControllerTest {
 

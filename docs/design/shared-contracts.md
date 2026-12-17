@@ -105,7 +105,7 @@ What the engine needs about one criterion. The `criteria` module's `Requirement`
 ### 2.7 Decision policy
 
 - `DecisionPolicy.decide(List<CriterionResult>) → Decision(qualified, summary)`. ✅ Interface by Doğukan.
-- `StrictDecisionPolicy`: 📝 Ali.
+- `StrictDecisionPolicy` (Ali): class and tests ✅; Spring bean 📝, added after #18 so it does not clash with the dev stand-in.
   - QUALIFIED only if every mandatory criterion is MET.
   - Optional criteria never change the decision; they only lower the comparison score.
   - Summary in English, e.g. `"NOT QUALIFIED: 1 mandatory criterion not met"`.
@@ -150,13 +150,13 @@ A **port** is an interface owned by the module that *uses* it and implemented by
 | Port | Methods | Used by | Implemented by | Status |
 |---|---|---|---|---|
 | `assessment.port.CriteriaVersionProvider` | `List<RequirementSpec> requirementsOf(long versionId)`: criteria of a published version, in display order; `long ownerOrganizationOf(long versionId)`: the buyer organization that owns it. Both also work for older versions and for versions of an archived set. `boolean isAvailableForNewApplication(long versionId)`: published, latest published version of its set, and the set is not archived. All three throw `IllegalArgumentException` for an unknown version | assessment, search | criteria (Yaman) | ✅ port · 🔄 `isAvailableForNewApplication` (#12) · 📝 impl |
-| `assessment.port.RequirementChecker` | `RequirementResult check(RequirementSpec, EvaluationContext)`. Real implementation: `RuleCatalog.getInstance().creatorFor(spec.ruleType()).check(spec, ctx)` | assessment, search | Yaman (with `RuleCatalog`) | ✅ port · 📝 impl |
-| `evaluation.policy.DecisionPolicy` | section 2.7 | assessment | Ali (`StrictDecisionPolicy`) | ✅ port · 📝 impl |
+| `assessment.port.RequirementChecker` | `RequirementResult check(RequirementSpec, EvaluationContext)`. Real implementation: `RuleCatalog.getInstance().creatorFor(spec.ruleType()).check(spec, ctx)` | assessment, search | Yaman (with `RuleCatalog`) | ✅ port · ✅ impl (`RequirementCheckerImpl`, #18) |
+| `evaluation.policy.DecisionPolicy` | section 2.7 | assessment | Ali (`StrictDecisionPolicy`) | ✅ port · ✅ impl · 📝 bean |
 | `assessment.port.SupplierFactsProvider` | `SupplierFacts factsOf(long supplierId)` → current documents as `DocumentSnapshot(documentId, typeCode, issueDate, expiryDate, sha256)` + experience years (`Integer`, `null` if unknown) | assessment, search | document (Tunahan) + organization (Berivan) | ✅ port · 📝 impl |
 | `search.port.SupplierDirectory` | `List<SupplierProfile> allSuppliers()`, `Optional<SupplierProfile> find(long id)`; `SupplierProfile(id, name, sector, city)` | search | organization (Berivan) | ✅ port · 📝 impl |
 | `assessment.port.AssessmentNotifier` | `decided(a)`, `changesRequested(a)`, `suspended(a)`. **Must not throw**: it runs inside the assessment's transaction, and an exception would roll back the reviewer's decision. The implementation only publishes an event and sends after the commit | assessment | notification (Tunahan) | ✅ port · 🔄 `feature/notification` |
 | `notification.port.RecipientDirectory` | `List<Recipient> usersOf(long organizationId)` → `Recipient(userId, email)` of the enabled users of a company. Until it is implemented, notifications are logged as failed and nobody is notified | notification | organization (Berivan) | 🔄 `feature/notification` port · 📝 impl |
-| `shared.security.CurrentUserProvider` | section 3 | every controller | auth (Berivan) | ✅ port · 📝 impl |
+| `shared.security.CurrentUserProvider` | section 3 | every controller | auth (Berivan) | ✅ port · 🔄 impl `auth.JwtCurrentUserProvider` (branch `berivan-1`) |
 
 **Calls into the assessment module** (Tunahan's expiry job):
 - `AssessmentService.qualifiedOf(supplierId)`: the assessments to check.
@@ -165,8 +165,8 @@ A **port** is an interface owned by the module that *uses* it and implemented by
 ### Development profile
 
 `SPRING_PROFILES_ACTIVE=dev` loads `com.localready.dev` instead of the placeholders:
-- demo data for every port above,
-- a switch-based stand-in rule engine,
+- demo data for the ports not implemented yet (supplier facts, supplier directory) and a stand-in decision policy,
+- the demo criteria set of buyer 30, created and published at startup through the real `CriteriaService` (`DevCriteriaSeed`; skipped if the buyer already has a set),
 - login through an `X-Dev-User: ROLE:userId:orgId` header.
 
 **Never enable it outside development.** Delete the package when every port has a real implementation. 🔄 #8
@@ -232,6 +232,7 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | `InvalidRuleParamsException` | 400 | shared (it extends `IllegalArgumentException`) | ✅ #17 |
 | `UnknownRuleTypeException` | 400 when a buyer saves it; 500 during evaluation (bad stored data) | criteria | 📝 Yaman |
 | `ImmutableVersionException`, `InvalidVersionStateException` | 409 | criteria | 📝 Yaman |
+| `EmailAlreadyUsedException` (register, add reviewer) | 409 | organization (`OrganizationExceptionHandler`) | 🔄 `berivan-1` |
 | Not found in other modules | 404 | each module, e.g. `CriteriaVersionNotFoundException` | 📝 |
 
 ---
@@ -282,12 +283,13 @@ Rules:
 | `GET /api/assessments`, `GET /api/assessments/{id}` | scoped by role | ✅ |
 | `GET /api/assessments/{id}/history` | buyer side | ✅ |
 | `POST /api/assessments` `{criteriaVersionId}`, `/{id}/submit`, `/resubmit`, `/reopen` | supplier (own) | ✅ · apply: unknown version 400, version not open 409 (🔄 #12) |
-| `GET /api/criteria-sets?open=true`: open criteria sets with their latest published version id, for the apply screen (path to be fixed by Yaman) | supplier | 📝 Yaman |
+| `GET /api/criteria-sets?open=true`: open criteria sets with their latest published version id, for the apply screen | supplier | ✅ |
+| `GET /api/criteria-sets` and the rest of the criteria API | buyer (own sets) | ✅ |
 | `POST /api/assessments/{id}/start-review`, `/evaluate`, `/criteria/{requirementId}/override`, `/request-changes`, `/decide` | reviewer (own buyer org) | ✅ |
 | `GET /api/notifications`, `POST /api/notifications/{id}/read` | any logged-in user (own) | 🔄 `feature/notification` |
 | `GET /api/suppliers/search?name&sector&city&documentType*&status*` | buyer, reviewer, admin | ✅ |
 | `POST /api/suppliers/compare` `{criteriaVersionId, supplierIds[2..5]}` | buyer side, own criteria | ✅ |
-| `GET /api/dev/users` | dev profile only | 🔄 #8 |
+| `GET /api/dev/users` | dev profile only | ✅ |
 
 Other modules add their endpoints here when they merge.
 
