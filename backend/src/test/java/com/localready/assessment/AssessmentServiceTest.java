@@ -193,6 +193,23 @@ class AssessmentServiceTest {
     }
 
     @Test
+    void decideChecksTheAssessmentBeforeAskingThePolicy() {
+        service.submit(1L, SUPPLIER);
+        service.startReview(1L, REVIEWER);
+        assertThatThrownBy(() -> service.decide(1L, REVIEWER))
+                .isInstanceOf(AssessmentRuleException.class)
+                .hasMessageContaining("Run the evaluation");
+
+        service.runEvaluation(1L, REVIEWER);   // the manual criterion is now PENDING_REVIEW
+        assertThatThrownBy(() -> service.decide(1L, REVIEWER))
+                .isInstanceOf(AssessmentRuleException.class)
+                .hasMessageContaining("1 criteria still wait for the reviewer");
+
+        assertThat(policyInputs).isEmpty();
+        assertThat(assessment.status()).isEqualTo(AssessmentStatus.IN_REVIEW);
+    }
+
+    @Test
     void requestChangesAndSuspendNotify() {
         service.submit(1L, SUPPLIER);
         service.startReview(1L, REVIEWER);
