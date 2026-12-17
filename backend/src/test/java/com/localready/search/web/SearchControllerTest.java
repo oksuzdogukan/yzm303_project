@@ -17,6 +17,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -32,6 +33,9 @@ import com.localready.shared.security.CurrentUserProvider;
 import com.localready.shared.security.UserRole;
 
 @WebMvcTest(SearchController.class)
+// Security filters off: this test checks the controller with a fake CurrentUserProvider.
+// Login itself is tested in auth.JwtSecurityTest.
+@AutoConfigureMockMvc(addFilters = false)
 class SearchControllerTest {
 
     private static final CurrentUser BUYER = new CurrentUser(1L, UserRole.BUYER, 30L);

@@ -1,4 +1,4 @@
-import { getSession } from '../auth/session'
+import { getSession, setSession } from '../auth/session'
 
 /**
  * Error from the backend. The backend answers errors as RFC 9457 problem details:
@@ -25,6 +25,11 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   })
+
+  // The JWT expired or is no longer valid: forget it, so the app shows the login links again.
+  if (response.status === 401 && getSession()?.headers.Authorization) {
+    setSession(null)
+  }
 
   if (!response.ok) {
     let detail = `${method} /api${path} failed: ${response.status}`

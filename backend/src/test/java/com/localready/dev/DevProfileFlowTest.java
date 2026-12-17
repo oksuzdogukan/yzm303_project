@@ -1,5 +1,6 @@
 package com.localready.dev;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -122,6 +123,21 @@ class DevProfileFlowTest {
                 .andExpect(jsonPath("$.suppliers[0].source").value("PREVIEW"))
                 .andExpect(jsonPath("$.suppliers[0].allMandatoryMet").value(false))
                 .andExpect(jsonPath("$.rows[1].cells[0].status").value("NOT_MET"));   // Demir's OHSAS expired
+    }
+
+    @Test
+    void demoCriteriaSetIsSeededAndOpenForSuppliers() throws Exception {
+        String open = mvc.perform(get("/api/criteria-sets").param("open", "true").header("X-Dev-User", SUPPLIER))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        List<Map<String, Object>> sets = JsonPath.read(open, "$[?(@.name == '" + DevCriteriaSeed.SET_NAME + "')]");
+        assertThat(sets).hasSize(1);                       // seeded once, not on every start
+        assertThat(sets.getFirst()).containsEntry("versionNumber", 1);
+
+        long seededVersion = ((Number) sets.getFirst().get("latestPublishedVersionId")).longValue();
+        mvc.perform(get("/api/criteria-sets").header("X-Dev-User", "BUYER:4:30"))
+                .andExpect(jsonPath("$[0].name").value(DevCriteriaSeed.SET_NAME))
+                .andExpect(jsonPath("$[0].latestPublishedVersionId").value(seededVersion));
     }
 
     @Test
