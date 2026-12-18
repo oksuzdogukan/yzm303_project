@@ -5,6 +5,7 @@ SRS, UML diagrams, design-pattern explanations, test report, AI-use log and indu
 | Document | Owner | Content |
 |---|---|---|
 | [design/shared-contracts.md](design/shared-contracts.md) | everyone | Shared types, ports between modules, identity, errors, data rules (PR #7 / #11) |
+| [design/design-patterns.md](design/design-patterns.md) | Ali (Factory Method), Yaman (Singleton), Tunahan (Abstract Factory) | The three GoF patterns: problem, roles, UML, code, SOLID, tests, cost; comparisons for the oral exam |
 | [uml/assessment-state.md](uml/assessment-state.md) | Doğukan | State diagram of an assessment (guide Figure 5) |
 | [uml/sequence-evaluate-and-decide.md](uml/sequence-evaluate-and-decide.md) | Doğukan | Sequence: evaluate, judge manual criteria, decide (guide Figure 6) |
 | [uml/sequence-document-upload.md](uml/sequence-document-upload.md) | Doğukan (design), Tunahan (code) | Sequence: document upload and validation |
