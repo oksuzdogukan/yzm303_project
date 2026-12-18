@@ -154,12 +154,14 @@ A **port** is an interface owned by the module that *uses* it and implemented by
 | `evaluation.policy.DecisionPolicy` | section 2.7 | assessment | Ali (`StrictDecisionPolicy`) | ✅ port · ✅ impl · ✅ bean (`DecisionPolicyConfig`) |
 | `assessment.port.SupplierFactsProvider` | `SupplierFacts factsOf(long supplierId)` → current documents as `DocumentSnapshot(documentId, typeCode, issueDate, expiryDate, sha256)` + experience years (`Integer`, `null` if unknown). Current = newest upload of each type, expired ones included; experience = this year − `organizations.founded_year` | assessment, search | document (`DocumentSupplierFacts`) + organization (`SupplierExperience`), both by Tunahan | ✅ port · 🔄 impl `feature/supplier-facts` |
 | `search.port.SupplierDirectory` | `List<SupplierProfile> allSuppliers()`, `Optional<SupplierProfile> find(long id)`; `SupplierProfile(id, name, sector, city)` | search | organization (Berivan) | ✅ port · 📝 impl |
-| `assessment.port.AssessmentNotifier` | `decided(a)`, `changesRequested(a)`, `suspended(a)`. **Must not throw**: it runs inside the assessment's transaction, and an exception would roll back the reviewer's decision | assessment | notification (Tunahan) | ✅ port · 📝 impl |
+| `assessment.port.AssessmentNotifier` | `decided(a)`, `changesRequested(a)`, `suspended(a)`. **Must not throw**: it runs inside the assessment's transaction, and an exception would roll back the reviewer's decision. The implementation only publishes an event and sends after the commit | assessment | notification (Tunahan) | ✅ port · 🔄 `feature/notification` |
+| `notification.port.RecipientDirectory` | `List<Recipient> usersOf(long organizationId)` → `Recipient(userId, email)` of the enabled users of a company | notification | organization (`OrganizationRecipients`, written by Tunahan) | 🔄 `feature/notification` port · 🔄 impl `feature/recipient-directory` |
 | `shared.security.CurrentUserProvider` | section 3 | every controller | auth (Berivan) | ✅ port · 🔄 impl `auth.JwtCurrentUserProvider` (branch `berivan-1`) |
 
 **Calls into the assessment module** (Tunahan's expiry job):
 - `AssessmentService.qualifiedOf(supplierId)`: the assessments to check.
 - `AssessmentService.suspend(id, reason, null)`: when a mandatory document expired (`null` actor = system).
+- The job also reads `CriteriaVersionProvider.requirementsOf` to find the mandatory document criteria. 🔄 `document.expiry.ExpiryCheckJob` on `feature/expiry-check` (rules: `docs/uml/sequence-expiry-check.md`).
 
 ### Development profile
 
@@ -226,6 +228,7 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | `ObjectOptimisticLockingFailureException` (two users saved at once) | 409 | shared | ✅ |
 | `UnsupportedOperationException` (placeholder called) | 501 | shared | ✅ |
 | `AssessmentNotFoundException` | 404 | assessment | ✅ |
+| `NotificationNotFoundException` | 404 | notification | 🔄 `feature/notification` |
 | `IllegalStateTransitionException`, `AssessmentRuleException` | 409 | assessment | ✅ |
 | `InvalidRuleParamsException` | 400 | shared (it extends `IllegalArgumentException`) | ✅ #17 |
 | `UnknownRuleTypeException` | 400 when a buyer saves it; 500 during evaluation (bad stored data) | criteria | 📝 Yaman |
@@ -248,6 +251,8 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | `V3__document.sql` | Tunahan | 🔄 branch `feature/document` |
 | `V4__criteria.sql` | Yaman | 📝 |
 | `V5__assessment.sql`, `V6__assessment_buyer.sql` | Doğukan | ✅ |
+| `V7__notification.sql` | Tunahan | 🔄 `feature/notification` |
+| `V8__expiry_reminder.sql` | Tunahan | 🔄 `feature/expiry-check` |
 
 Rules:
 - Never edit a merged migration; add a new file.
@@ -286,6 +291,7 @@ Rules:
 | `GET /api/criteria-sets?open=true`: open criteria sets with their latest published version id, for the apply screen | supplier | ✅ |
 | `GET /api/criteria-sets` and the rest of the criteria API | buyer (own sets) | ✅ |
 | `POST /api/assessments/{id}/start-review`, `/evaluate`, `/criteria/{requirementId}/override`, `/request-changes`, `/decide` | reviewer (own buyer org) | ✅ |
+| `GET /api/notifications`, `POST /api/notifications/{id}/read` | any logged-in user (own) | 🔄 `feature/notification` |
 | `GET /api/suppliers/search?name&sector&city&documentType*&status*` | buyer, reviewer, admin | ✅ |
 | `POST /api/suppliers/compare` `{criteriaVersionId, supplierIds[2..5]}` | buyer side, own criteria | ✅ |
 | `POST /api/documents` (multipart: `file`, `typeCode`, `issueDate`, optional `expiryDate`), `GET /api/documents` | supplier (own) | 🔄 `feature/document` |

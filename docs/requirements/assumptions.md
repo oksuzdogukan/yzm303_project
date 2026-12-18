@@ -47,6 +47,13 @@ Findings come from the site visit report. Do not invent findings.
 | A-13 | While any criterion, mandatory or optional, is still under review, no decision is made: the reviewer judges it first. | Our decision | `Assessment.decide` (409), `StrictDecisionPolicy` | Open |
 | A-14 | A version with only optional criteria qualifies every supplier: nothing mandatory can fail. A buyer may publish one on purpose, to compare suppliers without filtering anyone. | Follows from A-11 and A-12 (raised in the #20 review) | `StrictDecisionPolicy`; `CriteriaSetVersion.publish` allows it | Open |
 
+## Expiry check (FR-11)
+
+| ID | Assumption | Source | In code | Status |
+|---|---|---|---|---|
+| A-15 | A qualified assessment is suspended only when a mandatory `DOCUMENT_VALID` criterion lists the expired document type and none of its listed types is still valid. Manual criteria, reviewer overrides and `minRemainingDays` do not cause a suspension. | Our decision | `ExpiredMandatoryDocument` | Open |
+| A-16 | Reminders go to every user of the supplier company, once per threshold (30, 7, 1 days) and only for the newest upload of each type. A missed day is caught up with the nearest threshold. | Guide FR-11, our decision | `ExpiryCheckJob`, `expiry_reminder` (V8) | Open |
+
 ## Questions for the site visit
 
 Add these to the site visit question list. Each one checks one or more of the assumptions above.

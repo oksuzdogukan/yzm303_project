@@ -13,4 +13,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByRole(Role role);
 
     List<User> findByOrganization_IdOrderByFullNameAsc(Long organizationId);
+
+    List<User> findByOrganization_IdAndEnabledTrueOrderByIdAsc(Long organizationId);
 }
