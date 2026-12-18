@@ -1,0 +1,73 @@
+package com.localready.document;
+
+import java.time.Clock;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.localready.document.storage.FileStorage;
+import com.localready.document.storage.StoredFile;
+import com.localready.document.validation.FileType;
+import com.localready.document.validation.Upload;
+import com.localready.document.validation.UploadValidator;
+
+/** Uploads, lists and reads supplier documents. Access rules are checked by the caller. */
+@Service
+public class DocumentService {
+
+    private final List<UploadValidator> validators;
+    private final FileStorage storage;
+    private final DocumentRepository documents;
+    private final DocumentTypeRepository types;
+    private final Clock clock;
+
+    /** @param validators every {@link UploadValidator} bean, in {@code @Order}; a new rule is a new class */
+    public DocumentService(List<UploadValidator> validators, FileStorage storage,
+                           DocumentRepository documents, DocumentTypeRepository types, Clock clock) {
+        this.validators = List.copyOf(validators);
+        this.storage = storage;
+        this.documents = documents;
+        this.types = types;
+        this.clock = clock;
+    }
+
+    /**
+     * Not transactional on purpose: the file system cannot take part in a database
+     * transaction, so the file is removed by hand if the row cannot be saved.
+     *
+     * @throws com.localready.document.validation.InvalidUploadException if any rule fails
+     */
+    public Document upload(long supplierId, Upload upload, long userId) {
+        validators.forEach(v -> v.validate(upload));
+        FileType fileType = FileType.detect(upload.content()).orElseThrow();   // checked by FileTypeValidator
+
+        StoredFile file = storage.store(upload.content());
+        try {
+            return documents.save(new Document(supplierId, upload, fileType, file, userId, clock.instant()));
+        } catch (RuntimeException e) {
+            try {
+                storage.delete(file.key());
+            } catch (RuntimeException cleanup) {
+                e.addSuppressed(cleanup);
+            }
+            throw e;
+        }
+    }
+
+    public Document get(long id) {
+        return documents.findById(id).orElseThrow(() -> new DocumentNotFoundException(id));
+    }
+
+    /** Newest first. */
+    public List<Document> ofSupplier(long supplierId) {
+        return documents.findBySupplierIdOrderByIdDesc(supplierId);
+    }
+
+    public byte[] contentOf(Document document) {
+        return storage.load(document.storageKey());
+    }
+
+    public List<DocumentType> types() {
+        return types.findAllByOrderByNameAsc();
+    }
+}
