@@ -20,7 +20,7 @@ Every finding names its source. Do not invent findings.
 | A-3 | If any one of the alternative documents (e.g. ISO 45001 or OHSAS 18001) is valid, the criterion is met. If several are valid, the reason names the one that expires last. | Guide §3.1, §15.2 | `EvaluationContext.findValidDocument` | Confirmed (D-5); demo data: D-4 |
 | A-4 | A document without an expiry date is valid indefinitely. | Our decision | `DocumentFact.isValidFor` | Open |
 | A-5 | A document that was never uploaded counts as MISSING, not NOT_MET, and the supplier is told what to upload. | Guide §6.1 (LSP), §3.2 | `DocumentValidEvaluator` | Confirmed (D-7) |
-| A-15 | A document is judged by its dates only. The engine does not check who issued it; the reviewer checks the issuer's accreditation when looking at the file. | Our decision (gap found in D-2) | `DocumentFact` has no issuer | Kept (D-2) |
+| A-15 | A document is judged by its dates only. The engine does not check who issued it; that is left to the reviewer. | Our decision (gap found in D-2) | `DocumentFact` has no issuer | Kept (D-2) |
 
 ## Experience criterion (`MIN_EXPERIENCE_YEARS`)
 

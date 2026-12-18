@@ -14,7 +14,7 @@ We could not do the site visit (guide §15, a +5 bonus), and we do not claim tha
 
 | ID | Source | Copy we read |
 |---|---|---|
-| S-1 | Mal Alımı İhaleleri Uygulama Yönetmeliği (Resmî Gazete 04/03/2009, No. 27159), consolidated text with amendments up to 18/05/2024 | [hakedis.org copy (PDF)](https://hakedis.org/wp-content/uploads/2017/07/Mal_alim_ihaleleri_uygulama_yonetmeligi_20240518.pdf). Amendments after 18/05/2024 were not checked. |
+| S-1 | Mal Alımı İhaleleri Uygulama Yönetmeliği (Resmî Gazete 04/03/2009, No. 27159, Mükerrer), consolidated text with amendments up to 18/05/2024 | [hakedis.org copy (PDF)](https://hakedis.org/wp-content/uploads/2017/07/Mal_alim_ihaleleri_uygulama_yonetmeligi_20240518.pdf). Amendments after 18/05/2024 were not checked. |
 | S-2 | Kamu İhale Genel Tebliği, article 56 | [herpoz.com copy (PDF)](https://herpoz.com/mevzuat/kamu-ihale-genel-tebligi/madde-56/pdf) |
 | S-3 | IAF MD 21:2018, *Requirements for the Migration to ISO 45001:2018 from OHSAS 18001:2007* | [IAS copy (PDF)](https://cdn-v2.iasonline.org/wp-content/uploads/2021/02/20.-IAF-MD21.pdf) |
 | S-4 | ISO/TC 283 news, *Migration period extended for ISO 45001:2018* (30/03/2020) | [committee.iso.org](https://committee.iso.org/sites/tc283/home/news/content-left-area/news-and-updates/migration-period-extended-for-is.html) |
@@ -45,7 +45,7 @@ S-1 and S-2 are copies hosted by third parties; the official texts are on mevzua
 
 *(The certificate must be issued by a body accredited by TÜRKAK or by an IAF MLA member. A certificate from a body whose accreditation was withdrawn before the tender was announced is not valid.)*
 
-**Meaning for us:** our engine judges a document by its dates only. `DocumentFact` has no issuer, so the engine cannot check accreditation. This is a real gap. For this term the reviewer checks the issuer when looking at the uploaded file; the engine does not. This is recorded as the new assumption A-15.
+**Meaning for us:** our engine judges a document by its dates only. `DocumentFact` has no issuer, so the engine cannot check accreditation. This is a real gap. For this term we leave the issuer to the reviewer and record it as the new assumption A-15.
 
 **Affects:** A-15 (new).
 
@@ -57,7 +57,7 @@ S-1 and S-2 are copies hosted by third parties; the official texts are on mevzua
 
 *(ISO 9001:2008 was published on 13/11/2008; from 13/11/2010, certificates issued against ISO 9001:2000 became invalid.)*
 
-**Meaning for us:** when a standard is revised, certificates against the old version lose their validity at the end of the transition period, whatever date is printed on them. Our engine does not know standard versions; the document type (`ISO_9001`) stands for the current version. In practice the certification body reissues the certificate with a new expiry date, so the stored date stays correct. D-4 shows the same rule for a standard that was replaced entirely.
+**Meaning for us:** when a standard is revised, certificates against the old version lose their validity at the end of the transition period, whatever date is printed on them. Our engine does not know standard versions: the document type (`ISO_9001`) stands for whichever version the buyer accepts, and we do not model version transitions. D-4 shows the same rule for a standard that was replaced entirely.
 
 **Affects:** A-4 (only as context: the dates on a certificate are not the whole story).
 
@@ -73,7 +73,7 @@ S-1 and S-2 are copies hosted by third parties; the official texts are on mevzua
 
 S-3 also allows one exception: where a national law still requires OHSAS 18001 and has not been updated, the old certificate may stay valid longer.
 
-**Meaning for us:** after September 2021, an accredited OHSAS 18001 certificate with a 2026 expiry date cannot exist, except under that national-law exception. The guide's example (§3.2, "OHSAS 18001 expired on 01/10/2026") and our golden test use such a certificate. The engine itself needs no change: the accepted document types are a parameter of each criterion, set by the buyer. The demo data and the presentation should use ISO 45001 only, and we should mention this in the oral exam.
+**Meaning for us:** under these rules, an accredited OHSAS 18001 certificate that is still valid in 2026 is very unlikely; the only exception S-3 names is national law. The guide's example in §3.2 (an OHSAS 18001 that expired on 01/10/2026) and our golden test use such a certificate. The engine itself needs no change: the accepted document types are a parameter of each criterion, set by the buyer. The demo data and the presentation should use ISO 45001 only, and we should mention this in the oral exam.
 
 **Affects:** A-3 (its demo data, not its rule).
 
@@ -97,7 +97,7 @@ S-3 also allows one exception: where a national law still requires OHSAS 18001 a
 
 *(Experience is shown by documents of supply contracts whose final acceptance was completed in the five years before the tender was announced.)*
 
-**Meaning for us:** a public buyer does not count years in business; it counts finished contracts. Our `MIN_EXPERIENCE_YEARS` rule uses a single number of years, as the guide does (§3.2, "8 years in the profile"). We keep it because the guide asks for it. The guide's "Reference projects" criterion, checked by a reviewer (`MANUAL_CHECK`), is the closer match to this practice. A rule type that counts finished contracts would be a new Creator and Evaluator; the existing rule types would not change.
+**Meaning for us:** a public buyer does not count years in business; it counts finished contracts. Our `MIN_EXPERIENCE_YEARS` rule uses a single number of years, as the guide does (§3.2: a supplier with 8 years in the profile). We keep it because the guide asks for it. The guide's reference-projects criterion, checked by a reviewer (`MANUAL_CHECK`), is the closer match to this practice. A rule type that counts finished contracts would be a new Creator and Evaluator; the existing rule types would not change.
 
 **Affects:** A-6.
 
