@@ -24,6 +24,7 @@ export default function Layout() {
         </NavLink>
         <nav>
           {role && <NavLink to="/assessments">{role === 'SUPPLIER' ? 'My applications' : 'Applications'}</NavLink>}
+          {role === 'SUPPLIER' && <NavLink to="/documents">My documents</NavLink>}
           {role && role !== 'SUPPLIER' && <NavLink to="/suppliers">Find suppliers</NavLink>}
           {role && role !== 'ADMIN' && <NavLink to="/team">My team</NavLink>}
         </nav>

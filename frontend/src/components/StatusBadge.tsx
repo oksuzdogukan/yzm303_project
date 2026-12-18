@@ -1,5 +1,6 @@
 import type { AssessmentStatus, ResultStatus } from '../api/assessments'
-import { assessmentStatusLabel, resultStatusLabel } from '../labels'
+import type { DocumentStatus } from '../api/documents'
+import { assessmentStatusLabel, documentStatusLabel, resultStatusLabel } from '../labels'
 
 // Colour follows meaning: good = green, bad = red, waiting = amber, neutral = grey.
 const assessmentTone: Record<AssessmentStatus, string> = {
@@ -19,10 +20,20 @@ const resultTone: Record<ResultStatus, string> = {
   PENDING_REVIEW: 'warn',
 }
 
+const documentTone: Record<DocumentStatus, string> = {
+  VALID: 'good',
+  EXPIRING_SOON: 'warn',
+  EXPIRED: 'bad',
+}
+
 const resultIcon: Record<ResultStatus, string> = { MET: '✓', NOT_MET: '✗', MISSING: '!', PENDING_REVIEW: '?' }
 
 export function AssessmentBadge({ status }: { status: AssessmentStatus }) {
   return <span className={`badge badge-${assessmentTone[status]}`}>{assessmentStatusLabel[status]}</span>
+}
+
+export function DocumentBadge({ status }: { status: DocumentStatus }) {
+  return <span className={`badge badge-${documentTone[status]}`}>{documentStatusLabel[status]}</span>
 }
 
 export function ResultBadge({ status }: { status: ResultStatus }) {
