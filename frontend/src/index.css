@@ -251,6 +251,21 @@ a {
   margin-bottom: 8px;
 }
 
+/* ---- notifications ---- */
+
+.unread-count {
+  margin-left: 6px;
+}
+
+.notification-unread {
+  border-left: 4px solid var(--primary);
+}
+
+.notification-body {
+  white-space: pre-line; /* keep the line breaks of a reviewer's note */
+  overflow-wrap: anywhere;
+}
+
 /* ---- forms ---- */
 
 label {
