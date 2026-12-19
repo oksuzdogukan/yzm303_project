@@ -297,6 +297,7 @@ Rules:
 | `POST /api/documents` (multipart: `file`, `typeCode`, `issueDate`, optional `expiryDate`), `GET /api/documents` | supplier (own) | 🔄 `feature/document` |
 | `GET /api/documents/{id}`, `GET /api/documents/{id}/file` | supplier (own), admin; buyer side ❓ 10.5 | 🔄 `feature/document` |
 | `GET /api/documents/types`: document type catalog | any logged-in user | 🔄 `feature/document` |
+| `GET /api/organization/profile`, `PUT /api/organization/profile` `{name, sector, city, foundedYear, employeeCount}`: own company; `foundedYear` 1800 … this year, the source of the experience years | read: any user of the company; change: its SUPPLIER or BUYER user | 🔄 `feature/organization-profile` |
 | `GET /api/dev/users` | dev profile only | ✅ |
 
 Other modules add their endpoints here when they merge.
