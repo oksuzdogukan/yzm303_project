@@ -2,9 +2,11 @@ import { NavLink, Outlet, useNavigate } from 'react-router'
 import { setSession, useSession } from '../auth/session'
 import { roleLabel } from '../labels'
 import DevUserSwitcher from './DevUserSwitcher'
+import { useNotifications } from '../notifications/useNotifications'
 
 /** Top bar with the menu for the current role; pages render below it. */
 export default function Layout() {
+  const notifications = useNotifications()
   const session = useSession()
   const navigate = useNavigate()
   const role = session?.role
@@ -24,10 +26,17 @@ export default function Layout() {
         </NavLink>
         <nav>
           {role && <NavLink to="/assessments">{role === 'SUPPLIER' ? 'My applications' : 'Applications'}</NavLink>}
+          {role === 'SUPPLIER' && <NavLink to="/documents">My documents</NavLink>}
           {role && role !== 'SUPPLIER' && <NavLink to="/suppliers">Find suppliers</NavLink>}
           {role && role !== 'ADMIN' && <NavLink to="/team">My team</NavLink>}
         </nav>
         <div className="topbar-user">
+          {session && (
+            <NavLink to="/notifications">
+              Notifications
+              {notifications.unread > 0 && <span className="badge badge-info unread-count">{notifications.unread} new</span>}
+            </NavLink>
+          )}
           {session && (
             <span>
               {session.label} <small>({roleLabel[session.role]})</small>
@@ -44,7 +53,7 @@ export default function Layout() {
         </div>
       </header>
       <main className="page">
-        <Outlet />
+        <Outlet context={notifications} />
       </main>
     </>
   )

@@ -45,9 +45,9 @@ S-1 and S-2 are copies hosted by third parties; the official texts are on mevzua
 
 *(The certificate must be issued by a body accredited by TÜRKAK or by an IAF MLA member. A certificate from a body whose accreditation was withdrawn before the tender was announced is not valid.)*
 
-**Meaning for us:** our engine judges a document by its dates only. `DocumentFact` has no issuer, so the engine cannot check accreditation. This is a real gap. For this term we leave the issuer to the reviewer and record it as the new assumption A-15.
+**Meaning for us:** our engine judges a document by its dates only. `DocumentFact` has no issuer, so the engine cannot check accreditation. This is a real gap. For this term we leave the issuer to the reviewer and record it as the new assumption A-17.
 
-**Affects:** A-15 (new).
+**Affects:** A-17 (new).
 
 ### D-3: A certificate can stop being valid before its printed expiry date
 

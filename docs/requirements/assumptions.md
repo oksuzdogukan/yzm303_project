@@ -20,7 +20,7 @@ Every finding names its source. Do not invent findings.
 | A-3 | If any one of the alternative documents (e.g. ISO 45001 or OHSAS 18001) is valid, the criterion is met. If several are valid, the reason names the one that expires last. | Guide §3.1, §15.2 | `EvaluationContext.findValidDocument` | Confirmed (D-5); demo data: D-4 |
 | A-4 | A document without an expiry date is valid indefinitely. | Our decision | `DocumentFact.isValidFor` | Open |
 | A-5 | A document that was never uploaded counts as MISSING, not NOT_MET, and the supplier is told what to upload. | Guide §6.1 (LSP), §3.2 | `DocumentValidEvaluator` | Confirmed (D-7) |
-| A-15 | A document is judged by its dates only. The engine does not check who issued it; that is left to the reviewer. | Our decision (gap found in D-2) | `DocumentFact` has no issuer | Kept (D-2) |
+| A-17 | A document is judged by its dates only. The engine does not check who issued it; that is left to the reviewer. | Our decision (gap found in D-2) | `DocumentFact` has no issuer | Kept (D-2) |
 
 ## Experience criterion (`MIN_EXPERIENCE_YEARS`)
 
@@ -50,6 +50,13 @@ Every finding names its source. Do not invent findings.
 | A-12 | An optional criterion does not change the decision; it only lowers the comparison score. | Guide §3.2 | `StrictDecisionPolicy` | Confirmed (D-8) |
 | A-13 | While any criterion, mandatory or optional, is still under review, no decision is made: the reviewer judges it first. | Our decision | `Assessment.decide` (409), `StrictDecisionPolicy` | Open |
 | A-14 | A version with only optional criteria qualifies every supplier: nothing mandatory can fail. A buyer may publish one on purpose, to compare suppliers without filtering anyone. | Follows from A-11 and A-12 (raised in the #20 review) | `StrictDecisionPolicy`; `CriteriaSetVersion.publish` allows it | Open |
+
+## Expiry check (FR-11)
+
+| ID | Assumption | Source | In code | Status |
+|---|---|---|---|---|
+| A-15 | A qualified assessment is suspended only when a mandatory `DOCUMENT_VALID` criterion lists the expired document type and none of its listed types is still valid. Manual criteria, reviewer overrides and `minRemainingDays` do not cause a suspension. | Our decision | `ExpiredMandatoryDocument` | Open |
+| A-16 | Reminders go to every user of the supplier company, once per threshold (30, 7, 1 days) and only for the newest upload of each type. A missed day is caught up with the nearest threshold. | Guide FR-11, our decision | `ExpiryCheckJob`, `expiry_reminder` (V8) | Open |
 
 ## Questions for an interview
 

@@ -1,4 +1,5 @@
 import type { AssessmentStatus, ResultStatus } from './api/assessments'
+import type { DocumentStatus } from './api/documents'
 import type { Role } from './auth/session'
 
 // English UI texts for backend enum values, kept in one place.
@@ -18,6 +19,12 @@ export const resultStatusLabel: Record<ResultStatus, string> = {
   NOT_MET: 'Not met',
   MISSING: 'Missing',
   PENDING_REVIEW: 'Awaiting reviewer',
+}
+
+export const documentStatusLabel: Record<DocumentStatus, string> = {
+  VALID: 'Valid',
+  EXPIRING_SOON: 'Expiring soon',
+  EXPIRED: 'Expired',
 }
 
 export const roleLabel: Record<Role, string> = {
