@@ -52,6 +52,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
 }
 
+export function apiDelete(path: string): Promise<void> {
+  return request<void>('DELETE', path)
+}
+
 export function apiGet<T>(path: string): Promise<T> {
   return request<T>('GET', path)
 }
@@ -63,4 +67,8 @@ export async function apiGetFile(path: string): Promise<Blob> {
 /** `body` is sent as JSON, or as multipart form data if it is a FormData. */
 export function apiPost<T>(path: string, body?: unknown): Promise<T> {
   return request<T>('POST', path, body)
+}
+
+export function apiPut<T>(path: string, body: unknown): Promise<T> {
+  return request<T>('PUT', path, body)
 }

@@ -1,4 +1,5 @@
 import type { AssessmentStatus, ResultStatus } from './api/assessments'
+import type { RuleType, VersionStatus } from './api/criteria'
 import type { DocumentStatus } from './api/documents'
 import type { Role } from './auth/session'
 
@@ -25,6 +26,17 @@ export const documentStatusLabel: Record<DocumentStatus, string> = {
   VALID: 'Valid',
   EXPIRING_SOON: 'Expiring soon',
   EXPIRED: 'Expired',
+}
+
+export const ruleTypeLabel: Record<RuleType, string> = {
+  DOCUMENT_VALID: 'Valid document',
+  MIN_EXPERIENCE_YEARS: 'Minimum years of experience',
+  MANUAL_CHECK: 'Checked by a reviewer',
+}
+
+export const versionStatusLabel: Record<VersionStatus, string> = {
+  DRAFT: 'Draft',
+  PUBLISHED: 'Published',
 }
 
 export const roleLabel: Record<Role, string> = {
