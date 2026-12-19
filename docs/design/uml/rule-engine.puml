@@ -1,57 +1,145 @@
 @startuml
-title Rule engine — Factory Method + Singleton (contract design)
+title Rule engine — Factory Method + Singleton, and the decision policy
 skinparam classAttributeIconSize 0
-class RuleCatalog <<Singleton>> {
- - {static} INSTANCE: RuleCatalog
- - creators: Map<RuleType, RuleEvaluatorCreator>
- - RuleCatalog()
- + {static} getInstance(): RuleCatalog
- + creatorFor(type: RuleType): RuleEvaluatorCreator
- + supportedTypes(): Set<RuleType>
+skinparam packageStyle rectangle
+
+package "evaluation" {
+  class RuleCatalog <<Singleton>> {
+    - {static} INSTANCE: RuleCatalog
+    - creators: Map<RuleType, RuleEvaluatorCreator>
+    - RuleCatalog()
+    + {static} getInstance(): RuleCatalog
+    + creatorFor(type: RuleType): RuleEvaluatorCreator
+    + supportedTypes(): Set<RuleType>
+  }
+  interface RequirementSpec {
+    + id(): Long
+    + name(): String
+    + ruleType(): RuleType
+    + params(): RuleParams
+    + mandatory(): boolean
+    + weight(): int
+  }
+  class RuleParams <<value object>> {
+    + {static} of(values: Map<String, ?>): RuleParams
+    + asMap(): Map<String, Object>
+    + requireInt(key: String): int
+    + requireNonNegativeInt(key: String): int
+    + requireString(key: String): String
+    + requireStringList(key: String): List<String>
+  }
+  interface RequirementEvaluator <<Product>> {
+    + evaluate(ctx: EvaluationContext): RequirementResult
+  }
+  class EvaluationContext {
+    + {static} builder(clock: Clock): Builder
+    + today(): LocalDate
+    + documents(): List<DocumentFact>
+    + experienceYears(): OptionalInt
+    + hasAnyDocument(typeCodes): boolean
+    + findValidDocument(typeCodes, minRemainingDays: int): Optional<DocumentFact>
+  }
+  class DocumentFact <<record>> {
+    + documentId: Long
+    + typeCode: String
+    + issueDate: LocalDate
+    + expiryDate: LocalDate
+    + remainingDays(today: LocalDate): long
+    + isValidFor(today: LocalDate, minRemainingDays: int): boolean
+  }
+  class RequirementResult <<record>> {
+    + status: ResultStatus
+    + reason: String
+    + requiredAction: String
+    + {static} met(reason): RequirementResult
+    + {static} notMet(reason, requiredAction): RequirementResult
+    + {static} missing(reason, requiredAction): RequirementResult
+    + {static} pendingReview(reason): RequirementResult
+  }
+  class CriterionResult <<record>> {
+    + requirementId: Long
+    + name: String
+    + ruleType: RuleType
+    + mandatory: boolean
+    + weight: int
+    + result: RequirementResult
+    + source: ResultSource
+    + {static} automatic(requirement: RequirementSpec, result: RequirementResult): CriterionResult
+    + overriddenByReviewer(reviewerResult: RequirementResult): CriterionResult
+  }
+  enum RuleType {
+    DOCUMENT_VALID
+    MIN_EXPERIENCE_YEARS
+    MANUAL_CHECK
+  }
+  enum ResultStatus {
+    MET
+    NOT_MET
+    MISSING
+    PENDING_REVIEW
+  }
+  enum ResultSource {
+    AUTOMATIC
+    REVIEWER
+  }
+  class InvalidRuleParamsException
+  class UnknownRuleTypeException
 }
-abstract class RuleEvaluatorCreator <<Creator>> {
- + {abstract} type(): RuleType
- + check(spec: RequirementSpec, ctx: EvaluationContext): RequirementResult
- + validate(params: RuleParams): void
- # {abstract} createEvaluator(params: RuleParams): RequirementEvaluator
+
+package "evaluation.creator" {
+  abstract class RuleEvaluatorCreator <<Creator>> {
+    + {abstract} type(): RuleType
+    # {abstract} createEvaluator(params: RuleParams): RequirementEvaluator
+    + check(requirement: RequirementSpec, ctx: EvaluationContext): RequirementResult {final}
+    + validate(params: RuleParams): void {final}
+  }
+  class DocumentValidCreator <<ConcreteCreator>> {
+    + type(): RuleType
+    # createEvaluator(params: RuleParams): RequirementEvaluator
+  }
+  class MinExperienceCreator <<ConcreteCreator>> {
+    + type(): RuleType
+    # createEvaluator(params: RuleParams): RequirementEvaluator
+  }
+  class ManualCheckCreator <<ConcreteCreator>> {
+    + type(): RuleType
+    # createEvaluator(params: RuleParams): RequirementEvaluator
+  }
 }
-interface RequirementEvaluator <<Product>> {
- + evaluate(ctx: EvaluationContext): RequirementResult
+
+package "evaluation.evaluator" {
+  class DocumentValidEvaluator <<ConcreteProduct>> {
+    + DocumentValidEvaluator(documentTypes: List<String>, minRemainingDays: int)
+    + evaluate(ctx: EvaluationContext): RequirementResult
+  }
+  class MinExperienceEvaluator <<ConcreteProduct>> {
+    + MinExperienceEvaluator(minYears: int)
+    + evaluate(ctx: EvaluationContext): RequirementResult
+  }
+  class ManualCheckEvaluator <<ConcreteProduct>> {
+    + ManualCheckEvaluator(guidance: String)
+    + evaluate(ctx: EvaluationContext): RequirementResult
+  }
 }
-class DocumentValidCreator <<ConcreteCreator>>
-class MinExperienceCreator <<ConcreteCreator>>
-class ManualCheckCreator <<ConcreteCreator>>
-class DocumentValidEvaluator <<ConcreteProduct>>
-class MinExperienceEvaluator <<ConcreteProduct>>
-class ManualCheckEvaluator <<ConcreteProduct>>
-interface RequirementSpec {
- + id(): Long
- + name(): String
- + ruleType(): RuleType
- + params(): RuleParams
- + mandatory(): boolean
- + weight(): int
+
+package "evaluation.policy" {
+  interface DecisionPolicy {
+    + decide(results: List<CriterionResult>): Decision
+  }
+  class StrictDecisionPolicy {
+    + decide(results: List<CriterionResult>): Decision
+  }
+  class Decision <<record>> {
+    + qualified: boolean
+    + summary: String
+  }
 }
-class RuleParams <<value object>>
-class EvaluationContext
-class DocumentFact
-class RequirementResult <<value object>> {
- + status: ResultStatus
- + reason: String
- + requiredAction: String
-}
-enum ResultStatus {
- MET
- NOT_MET
- MISSING
- PENDING_REVIEW
-}
-enum RuleType {
- DOCUMENT_VALID
- MIN_EXPERIENCE_YEARS
- MANUAL_CHECK
-}
+
+' Singleton registry of the Creators
 RuleCatalog --> "3" RuleEvaluatorCreator : immutable registry
+RuleCatalog ..> UnknownRuleTypeException : throws
+
+' Factory Method
 RuleEvaluatorCreator <|-- DocumentValidCreator
 RuleEvaluatorCreator <|-- MinExperienceCreator
 RuleEvaluatorCreator <|-- ManualCheckCreator
@@ -63,14 +151,35 @@ MinExperienceCreator ..> MinExperienceEvaluator : creates
 ManualCheckCreator ..> ManualCheckEvaluator : creates
 RuleEvaluatorCreator ..> RequirementEvaluator : factory method
 RuleEvaluatorCreator ..> RequirementSpec
+RuleEvaluatorCreator ..> InvalidRuleParamsException : validate() throws
+
+' Inputs and results
 RequirementSpec --> RuleParams
 RequirementSpec --> RuleType
+RuleParams ..> InvalidRuleParamsException : throws
 RequirementEvaluator ..> EvaluationContext
 RequirementEvaluator ..> RequirementResult
 EvaluationContext --> "0..*" DocumentFact
 RequirementResult --> ResultStatus
+CriterionResult --> RequirementResult
+CriterionResult --> ResultSource
+
+' Decision (Strategy-shaped port; the bean is registered in assessment.DecisionPolicyConfig)
+DecisionPolicy <|.. StrictDecisionPolicy
+DecisionPolicy ..> CriterionResult
+DecisionPolicy ..> Decision
+
 note top of RuleCatalog
- JDK only; no Spring or JPA.
- Registry size reflects current three rule types.
+  JDK only; no Spring or JPA in the evaluation package.
+  Registry size reflects the current three rule types.
+end note
+note bottom of RuleEvaluatorCreator
+  check() and validate() are final:
+  both call the factory method createEvaluator(),
+  so a subclass decides only which evaluator is built.
+end note
+note bottom of StrictDecisionPolicy
+  QUALIFIED only if every mandatory criterion is MET.
+  An empty list or a PENDING_REVIEW result is refused.
 end note
 @enduml
