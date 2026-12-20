@@ -52,6 +52,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
 }
 
+export function apiDelete(path: string): Promise<void> {
+  return request<void>('DELETE', path)
+}
+
 export function apiGet<T>(path: string): Promise<T> {
   return request<T>('GET', path)
 }
