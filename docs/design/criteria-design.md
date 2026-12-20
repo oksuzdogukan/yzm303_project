@@ -48,7 +48,7 @@ Use shared RFC 9457 handling and module-specific criteria advice. Map immutable/
 
 - uml/domain-model.puml: conceptual cross-module overview; not a verified entity or database map.
 - uml/criteria-management.puml: proposed detailed criteria design; review with Ali and Doğukan.
-- uml/rule-engine.puml: shared contract design; verify concrete names/signatures against Ali's implementation.
+- uml/rule-engine.puml: rule engine and decision policy; names and signatures checked against the code on 19/12/2026 (Ali).
 - uml/notification-system.puml: guide-based Abstract Factory; review with Tunahan.
 - uml/criteria-version-lifecycle.puml: lifecycle and copy semantics; review with Doğukan.
 
