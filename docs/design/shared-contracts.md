@@ -153,7 +153,7 @@ A **port** is an interface owned by the module that *uses* it and implemented by
 | `assessment.port.RequirementChecker` | `RequirementResult check(RequirementSpec, EvaluationContext)`. Real implementation: `RuleCatalog.getInstance().creatorFor(spec.ruleType()).check(spec, ctx)` | assessment, search | Yaman (with `RuleCatalog`) | ✅ port · ✅ impl (`RequirementCheckerImpl`, #18) |
 | `evaluation.policy.DecisionPolicy` | section 2.7 | assessment | Ali (`StrictDecisionPolicy`) | ✅ port · ✅ impl · ✅ bean (`DecisionPolicyConfig`) |
 | `assessment.port.SupplierFactsProvider` | `SupplierFacts factsOf(long supplierId)` → current documents as `DocumentSnapshot(documentId, typeCode, issueDate, expiryDate, sha256)` + experience years (`Integer`, `null` if unknown). Current = newest upload of each type, expired ones included; experience = this year − `organizations.founded_year` | assessment, search | document (`DocumentSupplierFacts`) + organization (`SupplierExperience`), both by Tunahan | ✅ port · 🔄 impl `feature/supplier-facts` |
-| `search.port.SupplierDirectory` | `List<SupplierProfile> allSuppliers()`, `Optional<SupplierProfile> find(long id)`; `SupplierProfile(id, name, sector, city)` | search | organization (Berivan) | ✅ port · 📝 impl |
+| `search.port.SupplierDirectory` | `List<SupplierProfile> allSuppliers()`, `Optional<SupplierProfile> find(long id)`; `SupplierProfile(id, name, sector, city)` | search | organization (`OrganizationSupplierDirectory`: every SUPPLIER organization, by name) | ✅ port · 🔄 impl `feature/supplier-directory` |
 | `assessment.port.AssessmentNotifier` | `decided(a)`, `changesRequested(a)`, `suspended(a)`. **Must not throw**: it runs inside the assessment's transaction, and an exception would roll back the reviewer's decision. The implementation only publishes an event and sends after the commit | assessment | notification (Tunahan) | ✅ port · 🔄 `feature/notification` |
 | `notification.port.RecipientDirectory` | `List<Recipient> usersOf(long organizationId)` → `Recipient(userId, email)` of the enabled users of a company | notification | organization (`OrganizationRecipients`, written by Tunahan) | 🔄 `feature/notification` port · 🔄 impl `feature/recipient-directory` |
 | `shared.security.CurrentUserProvider` | section 3 | every controller | auth (Berivan) | ✅ port · 🔄 impl `auth.JwtCurrentUserProvider` (branch `berivan-1`) |
@@ -166,7 +166,7 @@ A **port** is an interface owned by the module that *uses* it and implemented by
 ### Development profile
 
 `SPRING_PROFILES_ACTIVE=dev` loads `com.localready.dev` instead of the placeholders:
-- demo data for the ports not implemented yet (supplier facts, supplier directory),
+- demo data in place of the real supplier facts, supplier directory and notification recipients (the demo companies are not in the database),
 - the demo criteria set of buyer 30, created and published at startup through the real `CriteriaService` (`DevCriteriaSeed`; skipped if the buyer already has a set),
 - login through an `X-Dev-User: ROLE:userId:orgId` header.
 
