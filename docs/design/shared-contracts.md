@@ -295,7 +295,7 @@ Rules:
 | `GET /api/suppliers/search?name&sector&city&documentType*&status*` | buyer, reviewer, admin | ✅ |
 | `POST /api/suppliers/compare` `{criteriaVersionId, supplierIds[2..5]}` | buyer side, own criteria | ✅ |
 | `POST /api/documents` (multipart: `file`, `typeCode`, `issueDate`, optional `expiryDate`), `GET /api/documents` | supplier (own) | 🔄 `feature/document` |
-| `GET /api/documents/{id}`, `GET /api/documents/{id}/file` | supplier (own), admin; buyer side ❓ 10.5 | 🔄 `feature/document` |
+| `GET /api/documents/{id}`, `GET /api/documents/{id}/file` | supplier (own), admin; buyer and reviewer: documents used in an evaluation of their own company (10.5) | 🔄 `feature/reviewer-document-access` |
 | `GET /api/documents/types`: document type catalog | any logged-in user | 🔄 `feature/document` |
 | `GET /api/organization/profile`, `PUT /api/organization/profile` `{name, sector, city, foundedYear, employeeCount}`: own company; `foundedYear` 1800 … this year, the source of the experience years | read: any user of the company; change: its SUPPLIER or BUYER user | 🔄 `feature/organization-profile` |
 | `GET /api/dev/users` | dev profile only | ✅ |
@@ -310,9 +310,9 @@ Other modules add their endpoints here when they merge.
 |---|---|---|---|
 | 10.3 | Should there be one shared `ResourceNotFoundException` (404) that module-specific not-found exceptions extend? | Yes, in `shared.web`; `AssessmentNotFoundException` will extend it | everyone |
 | 10.4 | When do cross-module foreign keys get added? | One migration after V2–V4 are merged | Doğukan |
-| 10.5 | Which supplier files may buyers and reviewers open? Today: none (403) | Files of suppliers with a submitted assessment at their own buyer organization | Doğukan, Tunahan |
 
 **Decided:**
 
 - 10.1 (which criteria version a new application may use) in #12; see section 7.
 - 10.2 (`InvalidRuleParamsException` answered 500) in #17: it extends `IllegalArgumentException`, so it is a 400; see section 6.2.
+- 10.5 (which supplier files the buyer side may open): the files in the document snapshot of an assessment at their own company. Narrower than the first proposal (every file of a supplier with a submitted assessment): nothing opens before an evaluation, and older uploads stay closed (NFR-07). The snapshot holds the supplier's current document of every type, also of types no criterion asks for.

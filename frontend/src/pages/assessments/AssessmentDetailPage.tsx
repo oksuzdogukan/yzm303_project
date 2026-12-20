@@ -5,8 +5,10 @@ import {
   getHistory,
   runAction,
   type AssessmentDetail,
+  type DocumentSnapshot,
   type SimpleAction,
 } from '../../api/assessments'
+import { downloadDocument, getDocument } from '../../api/documents'
 import { useSession } from '../../auth/session'
 import ErrorMessage from '../../components/ErrorMessage'
 import { AssessmentBadge } from '../../components/StatusBadge'
@@ -109,34 +111,61 @@ export default function AssessmentDetailPage() {
         </>
       )}
 
-      {assessment.documents.length > 0 && (
-        <>
-          <h2>Documents used in the evaluation</h2>
-          <p className="muted">A copy taken at evaluation time. It does not change when the supplier uploads new documents later.</p>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Document type</th>
-                <th>Issued</th>
-                <th>Expires</th>
-                <th>File digest</th>
-              </tr>
-            </thead>
-            <tbody>
-              {assessment.documents.map((d, i) => (
-                <tr key={i}>
-                  <td>{d.typeCode}</td>
-                  <td>{formatDate(d.issueDate)}</td>
-                  <td>{formatDate(d.expiryDate)}</td>
-                  <td className="mono">{d.sha256 ? d.sha256.slice(0, 16) : '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
-      )}
+      {assessment.documents.length > 0 && <EvaluatedDocuments documents={assessment.documents} />}
 
       {role && role !== 'SUPPLIER' && <History id={id} reloadKey={assessment.status + assessment.criteria.length} />}
+    </>
+  )
+}
+
+/** The documents behind the results. Both sides may open exactly these files (the backend enforces it). */
+function EvaluatedDocuments({ documents }: { documents: DocumentSnapshot[] }) {
+  const [error, setError] = useState<unknown>(null)
+
+  async function download(documentId: number) {
+    setError(null)
+    try {
+      await downloadDocument(await getDocument(documentId))
+    } catch (e) {
+      setError(e)
+    }
+  }
+
+  return (
+    <>
+      <h2>Documents used in the evaluation</h2>
+      <p className="muted">A copy taken at evaluation time. It does not change when the supplier uploads new documents later.</p>
+      <ErrorMessage error={error} />
+      <table className="table">
+        <thead>
+          <tr>
+            <th>Document type</th>
+            <th>Issued</th>
+            <th>Expires</th>
+            <th>File</th>
+            <th>File digest</th>
+          </tr>
+        </thead>
+        <tbody>
+          {documents.map(({ documentId, typeCode, issueDate, expiryDate, sha256 }, i) => (
+            <tr key={i}>
+              <td>{typeCode}</td>
+              <td>{formatDate(issueDate)}</td>
+              <td>{formatDate(expiryDate)}</td>
+              <td>
+                {documentId === null ? (
+                  '—'
+                ) : (
+                  <button className="secondary small" onClick={() => download(documentId)} aria-label={`Download ${typeCode}`}>
+                    Download
+                  </button>
+                )}
+              </td>
+              <td className="mono">{sha256 ? sha256.slice(0, 16) : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </>
   )
 }
