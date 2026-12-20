@@ -194,6 +194,12 @@ public class AssessmentService {
         return assessments.findBySupplierIdAndStatus(supplierId, AssessmentStatus.QUALIFIED);
     }
 
+    /** Is this document in the snapshot of an evaluation by this buyer? Then the buyer's users may open the file. */
+    @Transactional(readOnly = true)
+    public boolean usedDocument(long buyerOrganizationId, long supplierId, long documentId) {
+        return assessments.existsWithDocument(buyerOrganizationId, supplierId, documentId);
+    }
+
     private Assessment load(long id) {
         return assessments.findById(id).orElseThrow(() -> new AssessmentNotFoundException(id));
     }

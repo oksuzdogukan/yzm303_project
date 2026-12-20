@@ -22,6 +22,8 @@ export interface DocumentType {
 
 export const listDocuments = () => apiGet<SupplierDocument[]>('/documents')
 
+export const getDocument = (id: number) => apiGet<SupplierDocument>(`/documents/${id}`)
+
 export const listDocumentTypes = () => apiGet<DocumentType[]>('/documents/types')
 
 /** Form fields: file, typeCode, issueDate and, if the document expires, expiryDate. */
