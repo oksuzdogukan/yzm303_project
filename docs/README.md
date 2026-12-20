@@ -11,5 +11,7 @@ SRS, UML diagrams, design-pattern explanations, test report, AI-use log and indu
 | [uml/sequence-document-upload.md](uml/sequence-document-upload.md) | Doğukan (design), Tunahan (code) | Sequence: document upload and validation |
 | [uml/sequence-expiry-check.md](uml/sequence-expiry-check.md) | Doğukan (design), Tunahan (code) | Sequence: daily expiry check, reminders, suspension |
 | [testing/test-report.md](testing/test-report.md) | Doğukan (compiles), everyone (tests) | TC-01 … TC-20 catalog and generated results |
+| [requirements/assumptions.md](requirements/assumptions.md) | Ali | Rule engine assumptions (A-x) and their status |
+| [requirements/desk-research.md](requirements/desk-research.md) | Ali | Findings (D-x) from published rules that check the assumptions, in place of the site visit |
 
 Diagrams are written in [Mermaid](https://mermaid.js.org/); GitHub draws them in the file view. For slides, paste a block into <https://mermaid.live> and export PNG/SVG.

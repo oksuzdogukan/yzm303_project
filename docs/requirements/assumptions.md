@@ -1,28 +1,32 @@
 # Rule engine assumptions
 
-These are the assumptions we made so we could build the rule engine before the site visit. Each one comes either from the project guide or is our own decision, and the table says which. After the visit, update the status of every row:
+These are the assumptions we made so we could build the rule engine. Each one comes either from the project guide or is our own decision, and the table says which.
 
-- **Open:** not checked yet.
-- **Confirmed:** the visit confirmed it; add the finding number (F-x) as its source.
-- **Changed (F-x):** the visit said something else. Update the requirement and the code, and put the finding number in the commit message, e.g. `feat(evaluation): ... (finding F-3)`.
+We could not do the site visit. Instead we checked the assumptions against published rules; the findings (D-x) and their sources are in [`desk-research.md`](desk-research.md). Statuses:
 
-Findings come from the site visit report. Do not invent findings.
+- **Open:** no source checks it yet.
+- **Confirmed (D-x):** a finding supports it.
+- **Kept (D-x):** a finding shows a different practice, but we keep the assumption for this term; the finding says why.
+- **Changed (D-x):** a finding says something else. Update the requirement and the code, and put the finding number in the commit message, e.g. `feat(evaluation): ... (finding D-3)`.
+
+Every finding names its source. Do not invent findings.
 
 ## Document criteria (`DOCUMENT_VALID`)
 
 | ID | Assumption | Source | In code | Status |
 |---|---|---|---|---|
-| A-1 | The point at which a document stops being good enough depends on the criterion: the buyer sets `minRemainingDays` on each one (30 in the guide's example). Exactly 30 days before expiry the document still qualifies; 29 days before, it does not. | Guide §3.1, FR-04 | `DocumentFact.isValidFor` | Open |
+| A-1 | The point at which a document stops being good enough depends on the criterion: the buyer sets `minRemainingDays` on each one (30 in the guide's example). Exactly 30 days before expiry the document still qualifies; 29 days before, it does not. | Guide §3.1, FR-04 | `DocumentFact.isValidFor` | Confirmed (D-1) |
 | A-2 | A document is still valid on its expiry date (MET when `minRemainingDays = 0`). | Our decision | `DocumentFact.isValidFor` | Open |
-| A-3 | If any one of the alternative documents (e.g. ISO 45001 or OHSAS 18001) is valid, the criterion is met. If several are valid, the reason names the one that expires last. | Guide §3.1, §15.2 | `EvaluationContext.findValidDocument` | Open |
+| A-3 | If any one of the alternative documents (e.g. ISO 45001 or OHSAS 18001) is valid, the criterion is met. If several are valid, the reason names the one that expires last. | Guide §3.1, §15.2 | `EvaluationContext.findValidDocument` | Confirmed (D-5); demo data: D-4 |
 | A-4 | A document without an expiry date is valid indefinitely. | Our decision | `DocumentFact.isValidFor` | Open |
-| A-5 | A document that was never uploaded counts as MISSING, not NOT_MET, and the supplier is told what to upload. | Guide §6.1 (LSP), §3.2 | `DocumentValidEvaluator` | Open |
+| A-5 | A document that was never uploaded counts as MISSING, not NOT_MET, and the supplier is told what to upload. | Guide §6.1 (LSP), §3.2 | `DocumentValidEvaluator` | Confirmed (D-7) |
+| A-17 | A document is judged by its dates only. The engine does not check who issued it; that is left to the reviewer. | Our decision (gap found in D-2) | `DocumentFact` has no issuer | Kept (D-2) |
 
 ## Experience criterion (`MIN_EXPERIENCE_YEARS`)
 
 | ID | Assumption | Source | In code | Status |
 |---|---|---|---|---|
-| A-6 | Experience is a single number of years in the supplier's profile. How it is worked out (from the founding year or as declared) is decided in the profile module. | Guide §3.2 ("8 years in the profile") | `EvaluationContext.experienceYears` | Open |
+| A-6 | Experience is a single number of years in the supplier's profile. How it is worked out (from the founding year or as declared) is decided in the profile module. | Guide §3.2 ("8 years in the profile") | `EvaluationContext.experienceYears` | Kept (D-6) |
 | A-7 | No experience in the profile gives MISSING, which the supplier can fix. Too few years gives NOT_MET, and there is no action to ask of the supplier. | Our decision | `MinExperienceEvaluator` | Open |
 
 ## Manual criterion (`MANUAL_CHECK`)
@@ -42,8 +46,8 @@ Findings come from the site visit report. Do not invent findings.
 
 | ID | Assumption | Source | In code | Status |
 |---|---|---|---|---|
-| A-11 | If any mandatory criterion is not met or missing, the decision is NOT QUALIFIED; there is no conditional approval. | Guide §3.2 (`StrictDecisionPolicy`) | `StrictDecisionPolicy` | Open |
-| A-12 | An optional criterion does not change the decision; it only lowers the comparison score. | Guide §3.2 | `StrictDecisionPolicy` | Open |
+| A-11 | If any mandatory criterion is not met or missing, the decision is NOT QUALIFIED; there is no conditional approval. | Guide §3.2 (`StrictDecisionPolicy`) | `StrictDecisionPolicy` | Confirmed (D-7, D-8) |
+| A-12 | An optional criterion does not change the decision; it only lowers the comparison score. | Guide §3.2 | `StrictDecisionPolicy` | Confirmed (D-8) |
 | A-13 | While any criterion, mandatory or optional, is still under review, no decision is made: the reviewer judges it first. | Our decision | `Assessment.decide` (409), `StrictDecisionPolicy` | Open |
 | A-14 | A version with only optional criteria qualifies every supplier: nothing mandatory can fail. A buyer may publish one on purpose, to compare suppliers without filtering anyone. | Follows from A-11 and A-12 (raised in the #20 review) | `StrictDecisionPolicy`; `CriteriaSetVersion.publish` allows it | Open |
 
@@ -54,9 +58,9 @@ Findings come from the site visit report. Do not invent findings.
 | A-15 | A qualified assessment is suspended only when a mandatory `DOCUMENT_VALID` criterion lists the expired document type and none of its listed types is still valid. Manual criteria, reviewer overrides and `minRemainingDays` do not cause a suspension. | Our decision | `ExpiredMandatoryDocument` | Open |
 | A-16 | Reminders go to every user of the supplier company, once per threshold (30, 7, 1 days) and only for the newest upload of each type. A missed day is caught up with the nearest threshold. | Guide FR-11, our decision | `ExpiryCheckJob`, `expiry_reminder` (V8) | Open |
 
-## Questions for the site visit
+## Questions for an interview
 
-Add these to the site visit question list. Each one checks one or more of the assumptions above.
+These were written for the site visit, which did not take place. They stay valid for a later interview with a buyer; each one checks one or more of the assumptions above.
 
 1. How many days before a document expires do you stop accepting the supplier? Does it depend on the document type? (A-1, A-2)
 2. Do you accept alternative documents for the same requirement? Which ones? (A-3)
