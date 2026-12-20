@@ -29,6 +29,8 @@ export default function Layout() {
           {role === 'SUPPLIER' && <NavLink to="/documents">My documents</NavLink>}
           {role && role !== 'SUPPLIER' && <NavLink to="/suppliers">Find suppliers</NavLink>}
           {role && role !== 'ADMIN' && <NavLink to="/team">My team</NavLink>}
+          {/* Dev-profile companies are not in the organizations table, so the page needs a real login. */}
+          {realLogin && role && role !== 'ADMIN' && <NavLink to="/company">My company</NavLink>}
         </nav>
         <div className="topbar-user">
           {session && (
