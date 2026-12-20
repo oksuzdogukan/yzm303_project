@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import Layout from './components/Layout'
+import RequireBuyer from './components/RequireBuyer'
 import RequireLogin from './components/RequireLogin'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/auth/LoginPage'
@@ -29,8 +30,8 @@ export default function App() {
           <Route path="documents" element={<RequireLogin><DocumentsPage /></RequireLogin>} />
           <Route path="suppliers" element={<RequireLogin><SupplierSearchPage /></RequireLogin>} />
           <Route path="suppliers/compare" element={<RequireLogin><ComparePage /></RequireLogin>} />
-          <Route path="criteria" element={<RequireLogin><CriteriaSetListPage /></RequireLogin>} />
-          <Route path="criteria/:setId" element={<RequireLogin><CriteriaSetPage /></RequireLogin>} />
+          <Route path="criteria" element={<RequireBuyer><CriteriaSetListPage /></RequireBuyer>} />
+          <Route path="criteria/:setId" element={<RequireBuyer><CriteriaSetPage /></RequireBuyer>} />
           <Route path="notifications" element={<RequireLogin><NotificationsPage /></RequireLogin>} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Route>

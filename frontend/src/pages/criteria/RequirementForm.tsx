@@ -25,15 +25,19 @@ function inputOf(requirement: Requirement): RequirementInput {
 interface Props {
   /** Absent: add a new requirement. */
   editing?: Requirement
-  documentTypes: DocumentType[]
+  /** null while loading, or if loading failed. */
+  documentTypes: DocumentType[] | null
+  documentTypesError: unknown
+  /** A change is being sent: this form may not send another one. */
+  busy: boolean
   onSave: (input: RequirementInput) => Promise<void>
   onCancel?: () => void
 }
 
 /** Adds or edits one requirement of a draft version. The backend checks the parameters again. */
-export default function RequirementForm({ editing, documentTypes, onSave, onCancel }: Props) {
+export default function RequirementForm(props: Props) {
+  const { editing, documentTypes, documentTypesError, busy, onSave, onCancel } = props
   const [form, setForm] = useState<RequirementInput>(editing ? inputOf(editing) : emptyInput())
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
 
   const setParam = (key: string, value: unknown) => setForm({ ...form, params: { ...form.params, [key]: value } })
@@ -41,15 +45,11 @@ export default function RequirementForm({ editing, documentTypes, onSave, onCanc
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    setBusy(true)
     setError(null)
     try {
       await onSave(form)
-      if (!editing) setForm(emptyInput())
     } catch (e) {
       setError(e)
-    } finally {
-      setBusy(false)
     }
   }
 
@@ -80,6 +80,7 @@ export default function RequirementForm({ editing, documentTypes, onSave, onCanc
           selected={(form.params.documentTypes as string[] | undefined) ?? []}
           minRemainingDays={form.params.minRemainingDays as number | ''}
           documentTypes={documentTypes}
+          documentTypesError={documentTypesError}
           setParam={setParam}
         />
       )}
@@ -127,7 +128,7 @@ export default function RequirementForm({ editing, documentTypes, onSave, onCanc
           {editing ? 'Save requirement' : 'Add requirement'}
         </button>
         {onCancel && (
-          <button type="button" className="secondary" onClick={onCancel}>
+          <button type="button" className="secondary" disabled={busy} onClick={onCancel}>
             Cancel
           </button>
         )}
@@ -139,12 +140,15 @@ export default function RequirementForm({ editing, documentTypes, onSave, onCanc
 interface DocumentParamsProps {
   selected: string[]
   minRemainingDays: number | ''
-  documentTypes: DocumentType[]
+  documentTypes: DocumentType[] | null
+  documentTypesError: unknown
   setParam: (key: string, value: unknown) => void
 }
 
 /** Any one of the chosen document types meets the requirement, if it is valid long enough. */
-function DocumentParams({ selected, minRemainingDays, documentTypes, setParam }: DocumentParamsProps) {
+function DocumentParams(props: DocumentParamsProps) {
+  const { selected, minRemainingDays, documentTypes, documentTypesError, setParam } = props
+
   function toggle(code: string, on: boolean) {
     setParam('documentTypes', on ? [...selected, code] : selected.filter((c) => c !== code))
   }
@@ -153,7 +157,9 @@ function DocumentParams({ selected, minRemainingDays, documentTypes, setParam }:
     <>
       <fieldset>
         <legend>Accepted documents (any one of them)</legend>
-        {documentTypes.map((type) => (
+        <ErrorMessage error={documentTypesError} />
+        {!documentTypes && !documentTypesError && <p className="muted">Loading document types…</p>}
+        {documentTypes?.map((type) => (
           <label key={type.code} className="check">
             <input type="checkbox" checked={selected.includes(type.code)} onChange={(e) => toggle(type.code, e.target.checked)} />
             {type.name}

@@ -10,10 +10,6 @@ export default function CriteriaSetListPage() {
   const session = useSession()
   const { data: sets, error, loading } = useLoad(listOwnCriteriaSets, session?.label ?? '')
 
-  if (session?.role !== 'BUYER') {
-    return <p className="muted">Only buyers define criteria sets.</p>
-  }
-
   return (
     <>
       <h1>Criteria sets</h1>

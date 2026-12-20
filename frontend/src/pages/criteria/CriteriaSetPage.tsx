@@ -40,19 +40,26 @@ export default function CriteriaSetPage() {
   const current = list.find((v) => v.id === chosenId) ?? defaultVersion(list)
   const hasDraft = list.some((v) => v.status === 'DRAFT')
   const archived = set.data?.archived ?? false
-  const refresh = () => setReload((n) => n + 1)
+  const locked = busy || versions.loading
+
+  /** Sends one change and reloads the set. Until then every button that changes something is off. */
+  async function change(action: () => Promise<unknown>) {
+    setBusy(true)
+    try {
+      await action()
+      setReload((n) => n + 1)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   async function run(action: () => Promise<void>, question?: string) {
     if (question && !window.confirm(question)) return
-    setBusy(true)
     setActionError(null)
     try {
-      await action()
-      refresh()
+      await change(action)
     } catch (e) {
       setActionError(e)
-    } finally {
-      setBusy(false)
     }
   }
 
@@ -88,6 +95,7 @@ export default function CriteriaSetPage() {
               <button
                 key={v.id}
                 className={v.id === current?.id ? 'small' : 'small secondary'}
+                disabled={locked}
                 onClick={() => setChosenId(v.id)}
               >
                 v{v.versionNumber} · {versionStatusLabel[v.status]}
@@ -96,17 +104,12 @@ export default function CriteriaSetPage() {
           </div>
           {!archived && (
             <div className="inline-form" style={{ marginTop: 12 }}>
-              {current?.status === 'DRAFT' && (
-                <button disabled={busy} onClick={() => publish(current)}>
-                  Publish v{current.versionNumber}
-                </button>
-              )}
               {!hasDraft && (
-                <button className="secondary" disabled={busy} onClick={newDraft}>
+                <button className="secondary" disabled={locked} onClick={newDraft}>
                   New version (copy of the latest published)
                 </button>
               )}
-              <button className="secondary" disabled={busy} onClick={archive}>
+              <button className="secondary" disabled={locked} onClick={archive}>
                 Archive set
               </button>
             </div>
@@ -120,8 +123,11 @@ export default function CriteriaSetPage() {
           setId={setId}
           version={current}
           editable={current.status === 'DRAFT' && !archived}
-          documentTypes={types.data ?? []}
-          onChanged={refresh}
+          documentTypes={types.data}
+          documentTypesError={types.error}
+          busy={locked}
+          change={change}
+          onPublish={() => publish(current)}
         />
       )}
     </>
@@ -137,22 +143,27 @@ interface VersionPanelProps {
   setId: number
   version: CriteriaVersionSummary
   editable: boolean
-  documentTypes: DocumentType[]
-  onChanged: () => void
+  /** null while loading, or if loading failed. */
+  documentTypes: DocumentType[] | null
+  documentTypesError: unknown
+  /** A change is being sent: no second one may start. */
+  busy: boolean
+  change: (action: () => Promise<unknown>) => Promise<void>
+  onPublish: () => void
 }
 
-function VersionPanel({ setId, version, editable, documentTypes, onChanged }: VersionPanelProps) {
+function VersionPanel(props: VersionPanelProps) {
+  const { setId, version, editable, documentTypes, documentTypesError, busy, change, onPublish } = props
   const detail = useLoad(() => getVersion(setId, version.id), `${version.id}`)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [error, setError] = useState<unknown>(null)
-  const typeName = (code: string) => documentTypes.find((t) => t.code === code)?.name ?? code
+  const typeName = (code: string) => documentTypes?.find((t) => t.code === code)?.name ?? code
 
   async function remove(requirement: Requirement) {
     if (!window.confirm(`Remove "${requirement.name}"?`)) return
     setError(null)
     try {
-      await removeRequirement(setId, version.id, requirement.id)
-      onChanged()
+      await change(() => removeRequirement(setId, version.id, requirement.id))
     } catch (e) {
       setError(e)
     }
@@ -170,7 +181,9 @@ function VersionPanel({ setId, version, editable, documentTypes, onChanged }: Ve
         {version.publishedAt && ` · published ${formatDateTime(version.publishedAt)}`}
       </p>
       <ErrorMessage error={detail.error ?? error} />
-      {detail.data && requirements.length === 0 && <p className="muted">No requirements yet.</p>}
+      {detail.data && requirements.length === 0 && (
+        <p className="muted">No requirements yet.{editable && ' Add at least one to publish this version.'}</p>
+      )}
       {requirements.length > 0 && (
         <div className="table-scroll">
           <table className="table">
@@ -191,11 +204,9 @@ function VersionPanel({ setId, version, editable, documentTypes, onChanged }: Ve
                       <RequirementForm
                         editing={r}
                         documentTypes={documentTypes}
-                        onSave={async (input) => {
-                          await replaceRequirement(setId, version.id, r.id, input)
-                          setEditingId(null)
-                          onChanged()
-                        }}
+                        documentTypesError={documentTypesError}
+                        busy={busy}
+                        onSave={(input) => change(() => replaceRequirement(setId, version.id, r.id, input))}
                         onCancel={() => setEditingId(null)}
                       />
                     </td>
@@ -215,10 +226,10 @@ function VersionPanel({ setId, version, editable, documentTypes, onChanged }: Ve
                     {editable && (
                       <td>
                         <div className="inline-form">
-                          <button className="small secondary" onClick={() => setEditingId(r.id)}>
+                          <button className="small secondary" disabled={busy} onClick={() => setEditingId(r.id)}>
                             Edit
                           </button>
-                          <button className="small secondary" onClick={() => remove(r)}>
+                          <button className="small secondary" disabled={busy} onClick={() => remove(r)}>
                             Remove
                           </button>
                         </div>
@@ -231,6 +242,11 @@ function VersionPanel({ setId, version, editable, documentTypes, onChanged }: Ve
           </table>
         </div>
       )}
+      {editable && (
+        <button style={{ marginTop: 12 }} disabled={busy || requirements.length === 0} onClick={onPublish}>
+          Publish v{version.versionNumber}
+        </button>
+      )}
       {!editable && version.status === 'PUBLISHED' && (
         <p className="muted">A published version cannot change. Create a new version to edit the requirements.</p>
       )}
@@ -239,10 +255,9 @@ function VersionPanel({ setId, version, editable, documentTypes, onChanged }: Ve
           <h3>Add a requirement</h3>
           <RequirementForm
             documentTypes={documentTypes}
-            onSave={async (input) => {
-              await addRequirement(setId, version.id, input)
-              onChanged()
-            }}
+            documentTypesError={documentTypesError}
+            busy={busy}
+            onSave={(input) => change(() => addRequirement(setId, version.id, input))}
           />
         </>
       )}
