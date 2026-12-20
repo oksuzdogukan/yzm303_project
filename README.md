@@ -44,7 +44,7 @@ Nobody is registered in a new database except the admin. To see the whole flow:
 3. Under *Criteria*, create a criteria set, add requirements and publish it.
 4. **Supplier:** log out and register a supplier company. Fill in the founding year under *My company* and upload documents under *My documents*.
 5. Under *My applications*, apply to the criteria set and submit the application.
-6. **Reviewer:** log in with the reviewer account, open the application, then *Start review*, *Run automatic evaluation*, judge the manual criteria and *Decide*.
+6. **Reviewer:** log in with the reviewer account, open the application, then *Start review*, *Run automatic evaluation*, *Download* the documents to check them, judge the manual criteria and *Decide*.
 7. The supplier sees the decision and its reasons. The e-mail is in Mailpit: http://localhost:8025.
 
 Admin account: `admin@localready.local` / `admin12345` (for the demo only; see [Configuration](#configuration)).

@@ -18,6 +18,7 @@ The diagram is an SVG file, because Mermaid has no use-case notation. To change 
 | Apply to a criteria set | Supplier | FR-07 | My applications |
 | Complete missing items and resubmit | Supplier | FR-09 | Application page |
 | View result and reasons | Supplier, buyer, reviewer | FR-10 | Application page |
+| Open a document used in the evaluation | Supplier, buyer, reviewer, admin | FR-09 | Application page, *Download* |
 | View notifications | Every logged-in user | FR-11 | Notifications |
 | Add a reviewer | Buyer | — | My team |
 | Create or edit a criteria set; create a new version; publish | Buyer | FR-05, FR-06 | Criteria |
@@ -39,7 +40,7 @@ The diagram is an SVG file, because Mermaid has no use-case notation. To change 
 |---|---|
 | **Actor** | Reviewer of the buyer company |
 | **Precondition** | The application is submitted and the reviewer has started the review (IN_REVIEW) |
-| **Main flow** | 1. The reviewer runs the evaluation. 2. The system checks every criterion against the supplier's current documents and experience, and stores each result with its reason. 3. The system stores a copy of the document data it used. 4. The reviewer judges the manual criteria and writes a reason for each. 5. The reviewer asks for the decision. 6. The system applies the decision policy and notifies the supplier. |
+| **Main flow** | 1. The reviewer runs the evaluation. 2. The system checks every criterion against the supplier's current documents and experience, and stores each result with its reason. 3. The system stores a copy of the document data it used. 4. The reviewer opens the documents if needed, judges the manual criteria and writes a reason for each. 5. The reviewer asks for the decision. 6. The system applies the decision policy and notifies the supplier. |
 | **Alternative: wrong automatic result** | In step 4 the reviewer overrides it with a reason. The automatic result stays visible. |
 | **Alternative: missing document** | The reviewer asks for changes with a note. The supplier uploads the document and resubmits; the flow starts again. |
 | **Error: a criterion still waits for the reviewer** | The system refuses the decision (409) and says how many criteria are waiting. |

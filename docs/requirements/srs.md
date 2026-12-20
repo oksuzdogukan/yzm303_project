@@ -62,7 +62,7 @@ The use cases are in [`../uml/use-cases.md`](../uml/use-cases.md), the states of
 | FR-06 | Criteria sets are versioned. A published version cannot change; a change starts a new version | Done | `CriteriaVersionLifecycleTest` |
 | FR-07 | A supplier applies to a criteria set | Done | `AssessmentServiceTest`, `UploadToDecisionTest` (TC-17) |
 | FR-08 | The system evaluates every criterion it can check automatically | Done | `DocumentValidEvaluatorTest` (TC-01..TC-04), `GuideScenarioGoldenTest` |
-| FR-09 | A reviewer judges manual criteria, overrides an automatic result with a reason, and asks for missing documents | Done, but the reviewer cannot open the uploaded files (L-1) | `AssessmentReviewTest`, `AssessmentTransitionTest` (TC-13) |
+| FR-09 | A reviewer judges manual criteria, overrides an automatic result with a reason, and asks for missing documents. The reviewer can open the documents the evaluation used | Done | `AssessmentReviewTest`, `AssessmentTransitionTest` (TC-13), `DocumentFlowTest` |
 | FR-10 | Every decision shows a result and a reason per criterion, to the supplier and to the buyer | Done | `EvaluatorContractTest`, `StrictDecisionPolicyTest` |
 | FR-11 | The supplier is reminded 30, 7 and 1 days before a document expires, by e-mail and in the application. When a mandatory document expires, the qualification is suspended and both sides are told | Done | `ExpiryCheckJobTest` (TC-19, TC-20), `NotificationFlowTest` |
 | FR-12 | A buyer searches suppliers by name, sector, city, valid document and status, and compares 2 to 5 of them against one of its criteria versions | Done | `SearchServiceTest`, `SupplierFilterTest`, `OrganizationSupplierDirectoryTest` |
@@ -98,7 +98,7 @@ All rule engine assumptions (A-x) are in [`assumptions.md`](assumptions.md). We 
 
 - **What is stored:** a user's full name and e-mail address, and a BCrypt hash of the password. An uploaded document may contain personal data too, for example the name on a tax certificate.
 - **Why:** to log in, to send notifications, and to show a buyer that a supplier meets its criteria. Nothing is shared with a third party.
-- **Who can see it:** a supplier's files can be opened only by the supplier itself and the admin. The buyer side sees the document types and dates used in an assessment, not the files. A team list is visible only inside the company.
+- **Who can see it:** a supplier's files can be opened by the supplier itself and the admin. A buyer company can open only the files recorded in an evaluation of its own: none before the evaluation, and no older uploads (see also L-1). A team list is visible only inside the company.
 - **Protection:** files are stored outside the web root under random names and are downloaded only through an endpoint that checks access.
 - **Missing:** there is no screen to delete an account or export its data, and no consent text at registration. A real deployment would need both.
 
@@ -106,7 +106,7 @@ All rule engine assumptions (A-x) are in [`assumptions.md`](assumptions.md). We 
 
 | ID | Limitation | Effect |
 |---|---|---|
-| L-1 | Buyers and reviewers cannot open a supplier's uploaded files; they see the document type and dates. Open decision 10.5 in [`shared-contracts.md`](../design/shared-contracts.md) | A reviewer has to get the file from the supplier another way to judge its content |
+| L-1 | An evaluation records the supplier's current document of every type, not only the types the criteria ask for | The buyer company can also open a document that no criterion needs, for example a tax certificate |
 | L-2 | Reference projects are not recorded | A `MANUAL_CHECK` criterion covers them: the reviewer checks and writes the reason |
 | L-3 | The profile has no production capacity field | A buyer cannot search or check by capacity |
 | L-4 | The admin has no management screens. Document types are fixed in migration V3; users and companies cannot be edited or disabled in the application | A new document type needs a migration |
