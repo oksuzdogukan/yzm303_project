@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { register, type RegisterForm } from '../../api/auth'
 import { setSession } from '../../auth/session'
 import ErrorMessage from '../../components/ErrorMessage'
+import PrivacyNotice from '../../components/PrivacyNotice'
 
 const emptyForm: RegisterForm = { email: '', password: '', fullName: '', role: 'SUPPLIER', organizationName: '' }
 
@@ -98,6 +99,7 @@ export default function RegisterPage() {
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
         </label>
+        <PrivacyNotice />
         <button type="submit" disabled={busy}>
           {busy ? 'Creating account…' : 'Create account'}
         </button>

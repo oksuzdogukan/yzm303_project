@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { addReviewer, listOrganizationUsers, type NewReviewer } from '../../api/organization'
 import { useSession } from '../../auth/session'
 import ErrorMessage from '../../components/ErrorMessage'
+import PrivacyNotice from '../../components/PrivacyNotice'
 import { useLoad } from '../../useLoad'
 
 const emptyReviewer: NewReviewer = { email: '', fullName: '', password: '' }
@@ -99,6 +100,7 @@ export default function TeamPage() {
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
               />
             </label>
+            <PrivacyNotice forOther />
             <button type="submit" disabled={busy}>
               Add reviewer
             </button>

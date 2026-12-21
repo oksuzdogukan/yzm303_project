@@ -370,3 +370,19 @@ fieldset {
   max-width: 420px;
   margin: 32px auto;
 }
+
+/* ---- KVKK information notice ---- */
+
+.privacy-notice {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.privacy-notice summary {
+  cursor: pointer;
+}
+
+.privacy-notice ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}

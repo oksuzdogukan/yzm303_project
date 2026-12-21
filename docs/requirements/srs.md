@@ -100,7 +100,8 @@ All rule engine assumptions (A-x) are in [`assumptions.md`](assumptions.md). We 
 - **Why:** to log in, to send notifications, and to show a buyer that a supplier meets its criteria. Nothing is shared with a third party.
 - **Who can see it:** a supplier's files can be opened by the supplier itself and the admin. A buyer company can open only the files recorded in an evaluation of its own: none before the evaluation, and no older uploads (see also L-1). A team list is visible only inside the company.
 - **Protection:** files are stored outside the web root under random names and are downloaded only through an endpoint that checks access.
-- **Missing:** there is no screen to delete an account or export its data, and no consent text at registration. A real deployment would need both.
+- **Informing (KVKK article 10):** the register and add-reviewer forms show an information notice (aydınlatma metni). No consent is asked: the data is needed to provide the account (article 5(2)(c)); see finding D-11 in [`desk-research.md`](desk-research.md).
+- **Missing:** there is no screen to delete an account or export its data. A real deployment would need one, and the notice would name the operator's legal entity.
 
 ## 8. Known limitations
 
