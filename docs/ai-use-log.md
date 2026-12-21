@@ -107,15 +107,14 @@ of the live screen.
 | 2 | 15/12/2026 | "projeyi ayrıntılı bir şekilde incele ve neler yapmam gerekiyor onları söyle" | Examine the project in detail and tell me what I need to do | `12-analyze.png` |
 | 3 | 15/12/2026 | "şimdi kısaca neler lazım neler indirmem falan gerekiyor" | Briefly, what do I need to download? | `17-what-to-install.png` |
 | 4 | 15/12/2026 | "sen kurmam gerekenleri kurar mısın" | Can you install what I need? | `13-install-tools.png` |
-| 5 | 17/12/2026 | "benim yapmam gereken işleri listele ve başla" | List the work I have to do and start | `09-merge-main.png` |
-| 6 | 17/12/2026 | "evet commit et, pushla ve PR aç" | Yes, commit, push and open the PRs | `15-ports-prs.png` |
-| 7 | 17/12/2026 | "27 nerde" | Where is PR #27? (its status) | `21-where-is-27.png` |
-| 8 | 18/12/2026 | "evet #30'daki çakışmayı çöz" | Yes, resolve the conflict in #30 | `04-conflict-30.png` |
-| 9 | After PR #23 | "PR #23'teki doküman modülümün kodunu yapıştırıyorum. Test ve hata açısından tekrar incele, olası sorunları kısaca listele." | Review my document module again for tests and errors; list possible problems briefly | `pr23-review.png` |
-| 10 | After PR #24 | "Bu, PR #24'teki bildirim modülüm. Hangi durumları test etmeliyim, eksik test var mı?" | Which cases should I test in my notification module, and are tests missing? | `pr24-tests.png` |
-| 11 | After PR #25, #26 | "Dokümanlar ve bildirimler sayfalarımın kodu bu. Gözden kaçmış olası sorunları kontrol et." | Check my documents and notifications pages for problems I missed | `pages-review.png` |
-| 12 | After PR #31 | "PR #31'deki günlük süre dolumu kontrolünü ve testlerini incele. Sınır durumlar doğru ele alınmış mı?" | Review the daily expiry check and its tests; are the edge cases handled correctly? | `pr31-expiry.png` |
-| 13 | 21/12/2026 | "Dalımı main ile birleştirirken çakışma çıkarsa adım adım nasıl çözerim?" | How do I resolve a conflict step by step when merging my branch with `main`? | `merge-conflicts.png` |
+| 5 | 17/12/2026 | "evet commit et, pushla ve PR aç" | Yes, commit, push and open the PRs | `15-ports-prs.png` |
+| 6 | 17/12/2026 | "27 nerde" | Where is PR #27? (its status) | `21-where-is-27.png` |
+| 7 | 18/12/2026 | "evet #30'daki çakışmayı çöz" | Yes, resolve the conflict in #30 | `04-conflict-30.png` |
+| 8 | After PR #23 | "PR #23'teki doküman modülümün kodunu yapıştırıyorum. Test ve hata açısından tekrar incele, olası sorunları kısaca listele." | Review my document module again for tests and errors; list possible problems briefly | `pr23-review.png` |
+| 9 | After PR #24 | "Bu, PR #24'teki bildirim modülüm. Hangi durumları test etmeliyim, eksik test var mı?" | Which cases should I test in my notification module, and are tests missing? | `pr24-tests.png` |
+| 10 | After PR #25, #26 | "Dokümanlar ve bildirimler sayfalarımın kodu bu. Gözden kaçmış olası sorunları kontrol et." | Check my documents and notifications pages for problems I missed | `pages-review.png` |
+| 11 | After PR #31 | "PR #31'deki günlük süre dolumu kontrolünü ve testlerini incele. Sınır durumlar doğru ele alınmış mı?" | Review the daily expiry check and its tests; are the edge cases handled correctly? | `pr31-expiry.png` |
+| 12 | 21/12/2026 | "Dalımı main ile birleştirirken çakışma çıkarsa adım adım nasıl çözerim?" | How do I resolve a conflict step by step when merging my branch with `main`? | `merge-conflicts.png` |
 
 ### How the AI helped
 
