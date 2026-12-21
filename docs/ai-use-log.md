@@ -29,6 +29,31 @@ The AI could not run Maven or reach the repository; every backend test was run b
 the password minimum of 15 (Ali), keeping the new screens in the same style as the rest of the application
 (Berivan), and what to merge (reviewers).
 
+## Ali (rule engine, decision policy, design-patterns document)
+
+**Tool:** Claude Code (Anthropic) in VS Code, model Claude Opus 5.5. It worked on Ali's machine: it read the
+repository, wrote code, tests and documents, and ran the tests and Docker. It could not push, open, approve or
+merge pull requests; Ali did that from the account `alidumn`.
+
+| Date | Work | What the AI did | What Ali did / how it was checked |
+|---|---|---|---|
+| 12/12/2026 | Shared rule-engine types (#1) | Drafted the types and their tests from Ali's design | Proposed the shared types to the team; decided that `evaluation` depends only on the JDK and `shared`; Yaman and Doğukan reviewed |
+| 13/12/2026 | Factory Method: creators, evaluators, TC-01..TC-06 (#9, #10, #17) | Drafted the code and the tests from Ali's design | Set the design, the reason-text format and the date format; checked the result and asked for changes; applied Yaman's review |
+| 14/12–17/12/2026 | Decision policy, Spring bean, golden test (#20, #27, #28) | Drafted `StrictDecisionPolicy` and the tests; while running them, found a bug in the decide flow (400 instead of 409) and proposed the fix | Chose the decision rule; decided that the golden test must reproduce the guide's table (§3.2); merged after Doğukan's comment |
+| 18/12/2026 | Design-patterns section, desk research (#32, #33) | Drafted the texts; checked class names against the code and quotations against the downloaded sources | Set the structure; decided to replace the site visit with published sources and say so openly; asked Yaman and Tunahan to review their parts |
+| 19/12–21/12/2026 | Missing integration work: profile, supplier directory, criteria screens, document access, DIP port (#34–#36, #39, #41) | Drafted the code and tests; checked the screens in a browser on the Docker stack | After an end-to-end check showed the gaps, decided to close them ourselves; approved the document-access rule; applied Yaman's and Doğukan's review points |
+| 20/12/2026 | SRS, use cases, README (#38) | Drafted them from the code and the guide; ran the README steps on a clean clone | Decided that the gaps are listed openly as known limitations; checked the result; told Berivan |
+| 21/12/2026 | `JWT_SECRET` in Compose, test report (#44, #45) | Drafted the change and the TC-14 and TC-18 tests; regenerated the report | Chose what to fix before delivery; checked the result; Doğukan reviewed |
+| 14/12–21/12/2026 | Reviews and checks on `main` | Ran the full test suite on merged branches (Tunahan's PRs, Yaman's #40); drafted review texts | Reviewed the PRs and merged them on GitHub |
+| 12/12–21/12/2026 | Messages to the team, PR descriptions, demo script | Drafted them | Decided what to say; sent them |
+
+**Mistakes the AI made that were caught:** a first desk-research draft said more than the sources did (fixed after
+re-checking every quotation); a test read a value from Hibernate's cache instead of the database (fixed before the
+PR); a bash command was given for PowerShell (corrected after it failed).
+
+**Decisions made by people, not by the AI:** scope and design choices, replacing the site visit with desk research,
+doing the missing integration work ourselves, and what to merge (reviewers).
+
 ## Other members
 
 Each member adds their own section in the same form.
