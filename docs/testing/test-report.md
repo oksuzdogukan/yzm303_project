@@ -72,6 +72,8 @@ docker run --rm -v "$PWD":/app -w /app -v ~/.m2:/root/.m2 \
 
 ## 4. Results (generated)
 
+In "All tests by module", the Owner column is the owner of the module in the guide (§16.1), taken from the package name. It is not the author of each test: for example, Ali wrote `DecisionPolicyConfigTest`.
+
 <!-- generated:start -->
 
 **Last run:** 21/12/2026 16:15 UTC · commit `fcda9dc` · **310 test runs, 310 passed, 0 failed, 0 skipped**
