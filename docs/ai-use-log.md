@@ -29,6 +29,29 @@ The AI could not run Maven or reach the repository; every backend test was run b
 the password minimum of 15 (Ali), keeping the new screens in the same style as the rest of the application
 (Berivan), and what to merge (reviewers).
 
+## Tunahan Aydın (documents, notifications)
+
+**Tool:** Claude (Anthropic), in the claude.ai chat and in Claude Code.
+
+The AI was used for:
+
+- **Testing:** support with running the tests and checking the results.
+- **Debugging:** support with finding errors and evaluating possible fixes.
+- **Git/GitHub:** limited support with commits, pushes, pulls and PRs.
+- **Documentation:** help with some small documentation edits.
+
+| Date | Work | What the AI did | What Tunahan did / how it was checked |
+|---|---|---|---|
+| 15/12/2026 | Development environment setup | Gave occasional support with the development tools and the repository workflow | Managed the project setup and chose the tasks to work on |
+| 15/12/2026 | Documents module (PR #23) | Helped with testing, debugging and looking into possible problems | Directed the implementation and reviewed the changes |
+| 15/12/2026 | Notifications module (PR #24) | Gave occasional testing and debugging support | Directed the development of the module and reviewed the results |
+| 15/12/2026 | Documents and notifications pages (PR #25, #26) | Helped check for possible problems and with the development workflow | Directed the implementation and reviewed the changes |
+| 16–17/12/2026 | Branch synchronization | Supported the Git merges and conflict resolution | Reviewed and approved the resulting changes |
+| 17/12/2026 | `RecipientDirectory` and `SupplierFactsProvider` (PR #29, #30) | Helped with the Git workflow and checking for possible problems | Made the implementation decisions and reviewed the changes |
+| 17/12/2026 | Daily expiry check (PR #31) | Helped with running the tests and debugging | Reviewed the implementation and the test results |
+| 21/12/2026 | Documentation status markers (PR #48) | Gave minor support with reviewing and editing the documentation | Reviewed and approved the changes |
+| 21/12/2026 | This log | Translated the member's notes into English and put them in this form | Provided the content; reviewed the final draft |
+
 ## Other members
 
 Each member adds their own section in the same form.
