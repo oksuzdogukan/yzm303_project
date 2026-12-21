@@ -1,6 +1,10 @@
 # LocalReady — Local Supplier Qualification Platform
 
-Monorepo for the YZM303 term project.
+Monorepo for the YZM303 term project. Local suppliers prove they are ready to work with a buyer: they upload their documents, the buyer defines the criteria, and every decision comes with its reasons.
+
+- **What it does:** [requirements (SRS)](docs/requirements/srs.md), [use cases](docs/uml/use-cases.md)
+- **How it is built:** [design patterns](docs/design/design-patterns.md), [module contracts](docs/design/shared-contracts.md)
+- **All documents:** [docs/README.md](docs/README.md)
 
 ```
 .
@@ -12,11 +16,15 @@ Monorepo for the YZM303 term project.
 
 ## Run everything with Docker
 
-Requirements: Docker Desktop.
+Requirements: Git and Docker Desktop. Docker Desktop must be running.
 
 ```bash
+git clone https://github.com/oksuzdogukan/yzm303_project.git
+cd yzm303_project
 docker compose up --build
 ```
+
+The first build downloads all dependencies and takes several minutes. The database schema is created at startup. The application is ready when http://localhost:8080/api/health answers `"status":"UP"`.
 
 | Service  | URL                                 |
 |----------|-------------------------------------|
@@ -24,6 +32,58 @@ docker compose up --build
 | Backend  | http://localhost:8080/api/health    |
 | Mailpit  | http://localhost:8025 (caught mail) |
 | Postgres | localhost:5432, db/user/pass `localready` |
+
+Stop with `Ctrl+C` or `docker compose down`. The data stays. `docker compose down -v` also **deletes the database and all uploaded files**.
+
+### First steps
+
+Nobody is registered in a new database except the admin. To see the whole flow:
+
+1. **Buyer:** open http://localhost:3000 and choose *Register*. Register a buyer company.
+2. Under *My team*, add a reviewer.
+3. Under *Criteria*, create a criteria set, add requirements and publish it.
+4. **Supplier:** log out and register a supplier company. Fill in the founding year under *My company* and upload documents under *My documents*.
+5. Under *My applications*, apply to the criteria set and submit the application.
+6. **Reviewer:** log in with the reviewer account, open the application, then *Start review*, *Run automatic evaluation*, *Download* the documents to check them, judge the manual criteria and *Decide*.
+7. The supplier sees the decision and its reasons. The e-mail is in Mailpit: http://localhost:8025.
+
+Admin account: `admin@localready.local` / `admin12345` (for the demo only; see [Configuration](#configuration)).
+
+### Demo data (dev profile)
+
+The `dev` profile skips registration: it loads demo companies and a criteria set, and a *Demo user* menu switches between roles. Never use it outside development, because anyone can act as any user.
+
+```bash
+SPRING_PROFILES_ACTIVE=dev docker compose up --build            # Linux, macOS, Git Bash
+```
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = "dev"; docker compose up --build   # Windows PowerShell
+```
+
+To go back, clear the variable (`Remove-Item Env:SPRING_PROFILES_ACTIVE` in PowerShell) and start again.
+
+## Configuration
+
+Docker Compose reads these from a `.env` file. Copy [`.env.example`](.env.example) to `.env` and edit it; never commit `.env`.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DB_USER`, `DB_PASSWORD` | `localready` | Database account, set when the database is first created |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `admin@localready.local`, `admin12345` | First admin, created only if there is no admin yet |
+| `SPRING_PROFILES_ACTIVE` | empty | `dev` loads the demo data |
+
+A backend started without Docker Compose also reads:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `JWT_SECRET` | a development value | Signs the login tokens. Set your own outside development. `docker-compose.yml` does not pass it on yet |
+| `JWT_EXPIRATION_MINUTES` | `60` | How long a login lasts |
+| `EXPIRY_CHECK_CRON` | `0 0 6 * * *` | When the daily document expiry check runs; `-` turns it off |
+| `STORAGE_ROOT` | `./data/uploads` | Where uploaded files are stored |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM` | `localhost`, `1025`, `no-reply@localready.local` | Mail server and sender |
+
+It creates no admin account unless `ADMIN_PASSWORD` is set.
 
 ## Local development
 
@@ -50,6 +110,19 @@ npm run dev                 # http://localhost:5173, /api is proxied to :8080
 npm run build
 npm run lint
 ```
+
+On Windows use `.\mvnw.cmd` instead of `./mvnw`.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `failed to connect to the docker API` | Docker Desktop is not running. Start it and wait until it is ready |
+| `port is already allocated` | Another program uses 3000, 5432, 8025, 1025 or 8080. Stop it, or a second copy of this project |
+| `JAVA_HOME` is not set, or "release version 21 not supported" | Install JDK 21, set `JAVA_HOME` to it and open a new terminal |
+| `Could not find a valid Docker environment` in the tests | The integration tests need Docker Desktop running |
+| A changed `DB_PASSWORD` or `ADMIN_PASSWORD` has no effect, or the backend cannot connect to the database | The old values are already stored in the database. `docker compose down -v` starts over and **deletes all data** |
+| The *Demo user* menu is missing | The backend is not running with the `dev` profile |
 
 ## Backend modules
 

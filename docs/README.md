@@ -4,6 +4,8 @@ SRS, UML diagrams, design-pattern explanations, test report, AI-use log and indu
 
 | Document | Owner | Content |
 |---|---|---|
+| [requirements/srs.md](requirements/srs.md) | Berivan, written by Ali | Requirements (SRS): scope, actors, functional and non-functional requirements with their status, personal data, known limitations |
+| [uml/use-cases.md](uml/use-cases.md) | Berivan, written by Ali | Use-case diagram (guide section 11.1), use cases by role, one use case in detail |
 | [design/shared-contracts.md](design/shared-contracts.md) | everyone | Shared types, ports between modules, identity, errors, data rules (PR #7 / #11) |
 | [design/design-patterns.md](design/design-patterns.md) | Ali (Factory Method), Yaman (Singleton), Tunahan (Abstract Factory) | The three GoF patterns: problem, roles, UML, code, SOLID, tests, cost; comparisons for the oral exam |
 | [uml/assessment-state.md](uml/assessment-state.md) | Doğukan | State diagram of an assessment (guide Figure 5) |
@@ -14,4 +16,4 @@ SRS, UML diagrams, design-pattern explanations, test report, AI-use log and indu
 | [requirements/assumptions.md](requirements/assumptions.md) | Ali | Rule engine assumptions (A-x) and their status |
 | [requirements/desk-research.md](requirements/desk-research.md) | Ali | Findings (D-x) from published rules that check the assumptions, in place of the site visit |
 
-Diagrams are written in [Mermaid](https://mermaid.js.org/); GitHub draws them in the file view. For slides, paste a block into <https://mermaid.live> and export PNG/SVG.
+Diagrams are written in [Mermaid](https://mermaid.js.org/); GitHub draws them in the file view. The use-case diagram is an SVG file, because Mermaid has no use-case notation. For slides, paste a block into <https://mermaid.live> and export PNG/SVG.
