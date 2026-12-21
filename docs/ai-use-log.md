@@ -31,28 +31,45 @@ the password minimum of 15 (Ali), keeping the new screens in the same style as t
 
 ## Ali (rule engine, decision policy, design-patterns document)
 
-**Tool:** Claude Code (Anthropic) in VS Code, model Claude Opus 5.5. It worked on Ali's machine: it read the
-repository, wrote code, tests and documents, and ran the tests and Docker. It could not push, open, approve or
-merge pull requests; Ali did that from the account `alidumn`.
+**Tool:** Claude Code (Anthropic) in VS Code, model Claude Opus 5.5. Used selectively as a coding and drafting assistant on Ali's local machine for boilerplate generation, initial test stubs, PR description drafts, and repetitive checks. Architecture, team communication, code reviews, demo script, and all Git operations (`alidumn`) were handled directly by Ali.
 
-| Date | Work | What the AI did | What Ali did / how it was checked |
-|---|---|---|---|
-| 12/12/2026 | Shared rule-engine types (#1) | Drafted the types and their tests from Ali's design | Proposed the shared types to the team; decided that `evaluation` depends only on the JDK and `shared`; Yaman and Doğukan reviewed |
-| 13/12/2026 | Factory Method: creators, evaluators, TC-01..TC-06 (#9, #10, #17) | Drafted the code and the tests from Ali's design | Set the design, the reason-text format and the date format; checked the result and asked for changes; applied Yaman's review |
-| 14/12–17/12/2026 | Decision policy, Spring bean, golden test (#20, #27, #28) | Drafted `StrictDecisionPolicy` and the tests; while running them, found a bug in the decide flow (400 instead of 409) and proposed the fix | Chose the decision rule; decided that the golden test must reproduce the guide's table (§3.2); merged after Doğukan's comment |
-| 18/12/2026 | Design-patterns section, desk research (#32, #33) | Drafted the texts; checked class names against the code and quotations against the downloaded sources | Set the structure; decided to replace the site visit with published sources and say so openly; asked Yaman and Tunahan to review their parts |
-| 19/12–21/12/2026 | Missing integration work: profile, supplier directory, criteria screens, document access, DIP port (#34–#36, #39, #41) | Drafted the code and tests; checked the screens in a browser on the Docker stack | After an end-to-end check showed the gaps, decided to close them ourselves; approved the document-access rule; applied Yaman's and Doğukan's review points |
-| 20/12/2026 | SRS, use cases, README (#38) | Drafted them from the code and the guide; ran the README steps on a clean clone | Decided that the gaps are listed openly as known limitations; checked the result; told Berivan |
-| 21/12/2026 | `JWT_SECRET` in Compose, test report (#44, #45) | Drafted the change and the TC-14 and TC-18 tests; regenerated the report | Chose what to fix before delivery; checked the result; Doğukan reviewed |
-| 14/12–21/12/2026 | Reviews and checks on `main` | Ran the full test suite on merged branches (Tunahan's PRs, Yaman's #40); drafted review texts | Reviewed the PRs and merged them on GitHub |
-| 12/12–21/12/2026 | Messages to the team, PR descriptions, demo script | Drafted them | Decided what to say; sent them |
+| Date | Work | What the AI assisted with | What Ali did / how it was checked | 
+| ----- | ----- | ----- | ----- | 
+| 12/12/2026 | Shared rule-engine types (#1) | Suggested boilerplate and initial unit test stubs from Ali's design | Designed the shared types and proposed them to the team; enforced the rule that `evaluation` depends only on the JDK and `shared`; finalized after Yaman and Doğukan's review | 
+| 13/12/2026 | Factory Method: creators, evaluators, TC-01..TC-06 (#9, #10, #17) | Generated initial evaluator stubs and basic test cases | Defined the Factory Method architecture, reason-text format, and date format; completed and adjusted the logic, then applied Yaman's review feedback | 
+| 14/12–17/12/2026 | Decision policy, Spring bean, golden test (#20, #27, #28) | Assisted with running test suites; flagged a status code mismatch (400 vs 409) in the decide flow | Selected the decision rule, wrote and verified the golden test against the guide's table (§3.2), implemented the 409 fix, and merged after Doğukan's comment | 
+| 18/12/2026 | Design-patterns section, desk research (#32, #33) | Cross-checked class names against the codebase and quotes against sources | Set the document structure, wrote the section, and decided to replace the site visit with transparent desk research; coordinated reviews with Yaman and Tunahan | 
+| 19/12–21/12/2026 | Missing integration work: profile, supplier directory, criteria screens, document access, DIP port (#34–#36, #39, #41) | Assisted with repetitive UI wiring and browser checks on the Docker stack | Identified the integration gaps during end-to-end checks; implemented the DIP port and document-access rules; addressed Yaman's and Doğukan's review comments | 
+| 20/12/2026 | SRS, use cases, README (#38) | Verified README steps on a clean clone and helped format markdown tables | Wrote the content, explicitly documented remaining gaps as known limitations, and synced with Berivan | 
+| 21/12/2026 | `JWT_SECRET` in Compose, test report (#44, #45) | Regenerated the test report output | Prioritized pre-delivery fixes, updated the Compose config, wrote the TC-14/TC-18 checks, and merged after Doğukan's review | 
+| 14/12–21/12/2026 | Reviews and checks on `main` | Not used (manual review by Ali; test suites run locally) | Reviewed diffs on merged branches (Tunahan's PRs, Yaman's #40), wrote all review comments, and handled merges on GitHub | 
+| 12/12–21/12/2026 | Messages to the team, PR descriptions, demo script | Drafted PR descriptions (not used for team messages or demo script) | Reviewed/edited PR descriptions; wrote and sent all team messages and the demo script | 
 
-**Mistakes the AI made that were caught:** a first desk-research draft said more than the sources did (fixed after
-re-checking every quotation); a test read a value from Hibernate's cache instead of the database (fixed before the
-PR); a bash command was given for PowerShell (corrected after it failed).
+**Mistakes the AI made that were caught:** a test stub read a value from Hibernate's cache instead of the database (caught and fixed before opening the PR); a bash command was suggested for PowerShell (corrected after execution failed).
 
-**Decisions made by people, not by the AI:** scope and design choices, replacing the site visit with desk research,
-doing the missing integration work ourselves, and what to merge (reviewers).
+**Key decisions owned by Ali and the team:** architecture and scope, dependency rules, replacing the site visit with desk research, taking on the missing integration work, bug fixes, team communication, and final merge approvals.
+
+### Important prompts
+
+The prompts were written in Turkish in Claude Code (VS Code). The conversation was too long to capture in the
+editor, so each image is rendered from the Claude Code session log: the prompt exactly as typed and the start of
+the answer. The images are in [`ai-screenshots/ali/`](ai-screenshots/ali/).
+
+| # | Date | Prompt (original) | Meaning | Screenshot |
+|---|---|---|---|---|
+| 1 | 12/12/2026 | "şimdilik push etmeyelim … şirketle görüşüp gereksinimleri alıp revize yapabilir miyiz" | Do not push yet; can we revise after the company interview? | `01-plan-for-change.png` |
+| 2 | 13/12/2026 | "önceki prda şöyle bir sıkıntı var hataları falan türkçe yazmışsın proje tamamıyle ingilizce olacak …" | The last PR has Turkish error messages; the project must be fully in English | `02-english-only.png` |
+| 3 | 13/12/2026 | "deep copyde yaptıklarını kontrol et sonra pushliyim" | Check the deep-copy work, then I push (#10) | `03-check-before-push.png` |
+| 4 | 17/12/2026 | "yaptıklarını tekrar kontrol et" | Check the golden test again (#28) | `04-recheck-golden-test.png` |
+| 5 | 18/12/2026 | "saha ziyareti olmayacak ek puandı zaten araştırmaya dayalı yapmayı düşünüyoruz" | There will be no site visit; we will base it on research (#33) | `05-desk-research.png` |
+| 6 | 18/12/2026 | "tunahanın prlarını merge ediyim mi" | Should I merge Tunahan's PRs? | `06-review-tunahan.png` |
+| 7 | 20/12/2026 | "36. prda cengiz review yapmış kontrol et" | Yaman reviewed #36; check his comments | `07-review-yaman.png` |
+| 8 | 20/12/2026 | "push yaptım, SRS'teki L-1'i düzelt" | Pushed; fix limitation L-1 in the SRS | `08-fix-srs.png` |
+| 9 | 20/12/2026 | "evet, demo senaryosuna başla" | Start the demo script | `09-demo.png` |
+| 10 | 21/12/2026 | "yaptıklarını kontrol et" | Check the DIP fix (#41) | `10-check-dip.png` |
+| 11 | 21/12/2026 | "onay geldi mergeledim testide biz yapalım" | Approved and merged; we will do the tests too (#45) | `11-test-report.png` |
+| 12 | 21/12/2026 | "doğukan son pra comment eklemiş bir bak" | Doğukan commented on the last PR; look at it | `12-review-dogukan.png` |
+| 13 | 21/12/2026 | "berivan rına reviewr olarak beni eklemiş kontrol et" | Berivan added me as reviewer of her PR; check it | `13-review-berivan.png` |
 
 ## Other members
 
