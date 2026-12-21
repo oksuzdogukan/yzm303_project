@@ -29,6 +29,23 @@ The AI could not run Maven or reach the repository; every backend test was run b
 the password minimum of 15 (Ali), keeping the new screens in the same style as the rest of the application
 (Berivan), and what to merge (reviewers).
 
+## Doğukan (assessment workflow, search and compare; sequence and state diagrams, test report)
+
+**Tool:** Claude Code (Anthropic), in the terminal, inside the project repository.
+The AI could read the code and run the tests in Docker; it did not commit or push. Every commit and PR was made by Doğukan.
+
+| Date | Work | What the AI did | What Doğukan did / how it was checked |
+|---|---|---|---|
+| 07/12/2026 | Project guide and repository skeleton | Drafted the guide (requirements, architecture, pattern choices, work split) and the backend/frontend skeleton | Decided on the monorepo and the five-person split |
+| 11–13/12/2026 | Assessment workflow and search | Drafted `Assessment` (state transitions, override, snapshot), `AssessmentService`, audit log, REST API, `SupplierFilter` and compare, the screens, tests, state and sequence diagrams | Chose ports with placeholder implementations; English UI; ran the tests, opened the PRs |
+| 13–14/12/2026 | Issue #12 (which criteria version a new application may use), dev demo data | Explained the options; implemented the `apply` check and the dev criteria seed | Agreed the rule with Yaman: only the latest published version; the dev profile never in production |
+| 16–20/12/2026 | Strategy, Decorator, Facade | Showed where each would fit and what it would cost | Kept Facade and Strategy, then postponed Strategy because of finding D-8 |
+| 17–21/12/2026 | Reviews of the team's PRs (#18, #27, #32–#46) | Read the diffs, merged them in a scratch copy and ran the whole suite, drafted review comments | Chose which comments to post and the merge order |
+| 21/12/2026 | Version number shown as the version id (#42) | Found the cause and wrote the fix and tests | Reported by a teammate; ran the tests, opened the PR |
+| 21/12/2026 | Test report, CI section, this log | Regenerated section 4 with the script; drafted section 5 and this section | Took the CI screenshot; read and checked the text |
+
+**Decisions made by people, not by the AI:** the module design choices above (ports, the issue #12 rule, which patterns to add), what to post in reviews, and what to merge.
+
 ## Other members
 
 Each member adds their own section in the same form.
