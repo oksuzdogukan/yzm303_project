@@ -65,8 +65,8 @@
   <text class="label" x="340" y="843">and documents</text>
   <ellipse class="case missing" cx="340" cy="885" rx="128" ry="25"/>
   <text class="label faded" x="340" y="890">Manage document types</text>
-  <ellipse class="case missing" cx="340" cy="940" rx="128" ry="25"/>
-  <text class="label faded" x="340" y="945">Manage users and companies</text>
+  <ellipse class="case" cx="340" cy="940" rx="128" ry="25"/>
+  <text class="label" x="340" y="945">Manage users and companies</text>
   <ellipse class="case" cx="1040" cy="170" rx="128" ry="25"/>
   <text class="label" x="1040" y="175">Add a reviewer</text>
   <ellipse class="case" cx="1040" cy="225" rx="128" ry="25"/>

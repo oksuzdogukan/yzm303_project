@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { register, type RegisterForm } from '../../api/auth'
 import { setSession } from '../../auth/session'
 import ErrorMessage from '../../components/ErrorMessage'
+import PrivacyNotice from '../../components/PrivacyNotice'
 
 const emptyForm: RegisterForm = { email: '', password: '', fullName: '', role: 'SUPPLIER', organizationName: '' }
 
@@ -87,17 +88,18 @@ export default function RegisterPage() {
           />
         </label>
         <label>
-          Password (at least 8 characters)
+          Password (at least 15 characters)
           <input
             type="password"
             required
-            minLength={8}
+            minLength={15}
             maxLength={72}
             autoComplete="new-password"
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
         </label>
+        <PrivacyNotice />
         <button type="submit" disabled={busy}>
           {busy ? 'Creating account…' : 'Create account'}
         </button>

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { addReviewer, listOrganizationUsers, type NewReviewer } from '../../api/organization'
 import { useSession } from '../../auth/session'
 import ErrorMessage from '../../components/ErrorMessage'
+import PrivacyNotice from '../../components/PrivacyNotice'
 import { useLoad } from '../../useLoad'
 
 const emptyReviewer: NewReviewer = { email: '', fullName: '', password: '' }
@@ -88,17 +89,18 @@ export default function TeamPage() {
               />
             </label>
             <label>
-              First password (at least 8 characters)
+              First password (at least 15 characters)
               <input
                 type="password"
                 required
-                minLength={8}
+                minLength={15}
                 maxLength={72}
                 autoComplete="new-password"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
               />
             </label>
+            <PrivacyNotice forOther />
             <button type="submit" disabled={busy}>
               Add reviewer
             </button>

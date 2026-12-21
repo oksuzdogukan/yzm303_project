@@ -1,6 +1,6 @@
-# Rule engine assumptions
+# Assumptions
 
-These are the assumptions we made so we could build the rule engine. Each one comes either from the project guide or is our own decision, and the table says which.
+These are the assumptions we made so we could build the rule engine and the auth / organization module. Each one comes either from the project guide or is our own decision, and the table says which.
 
 We could not do the site visit. Instead we checked the assumptions against published rules; the findings (D-x) and their sources are in [`desk-research.md`](desk-research.md). Statuses:
 
@@ -26,7 +26,7 @@ Every finding names its source. Do not invent findings.
 
 | ID | Assumption | Source | In code | Status |
 |---|---|---|---|---|
-| A-6 | Experience is a single number of years in the supplier's profile. How it is worked out (from the founding year or as declared) is decided in the profile module. | Guide §3.2 ("8 years in the profile") | `EvaluationContext.experienceYears` | Kept (D-6) |
+| A-6 | Experience is a single number of years in the supplier's profile. How it is worked out (from the founding year or as declared) is decided in the profile module. | Guide §3.2 ("8 years in the profile") | `EvaluationContext.experienceYears` | Kept (D-6); worked out from the founding year (D-9, A-18) |
 | A-7 | No experience in the profile gives MISSING, which the supplier can fix. Too few years gives NOT_MET, and there is no action to ask of the supplier. | Our decision | `MinExperienceEvaluator` | Open |
 
 ## Manual criterion (`MANUAL_CHECK`)
@@ -57,6 +57,16 @@ Every finding names its source. Do not invent findings.
 |---|---|---|---|---|
 | A-15 | A qualified assessment is suspended only when a mandatory `DOCUMENT_VALID` criterion lists the expired document type and none of its listed types is still valid. Manual criteria, reviewer overrides and `minRemainingDays` do not cause a suspension. | Our decision | `ExpiredMandatoryDocument` | Open |
 | A-16 | Reminders go to every user of the supplier company, once per threshold (30, 7, 1 days) and only for the newest upload of each type. A missed day is caught up with the nearest threshold. | Guide FR-11, our decision | `ExpiryCheckJob`, `expiry_reminder` (V8) | Open |
+
+## Auth, roles and supplier profile
+
+| ID | Assumption | Source | In code | Status |
+|---|---|---|---|---|
+| A-18 | Experience years = this year − the founding year in the profile. The supplier states the founding year; the application does not verify it, but a reviewer can check it in the Trade Registry Gazette. | Our decision, D-9, guide §1.5 | `SupplierExperience`, `OrganizationProfileService` | Confirmed (D-9) |
+| A-19 | Company profile fields are not personal data; a user's full name and e-mail are. | D-10 | `Organization`, `User` | Confirmed (D-10) |
+| A-20 | A user account holds only full name, e-mail and a password hash, on a contract basis without consent. The user is informed where the data is collected. | D-11 | `RegisterRequest`, `OrganizationUserController`; notice: `PrivacyNotice` | Changed (D-11): information notice added |
+| A-21 | Passwords have 15 to 72 characters, no composition rules, and are stored as BCrypt hashes. | Our decision, D-12 | `Passwords`, `RegisterRequest`, `OrganizationUserController`, `AdminBootstrap` | Changed (D-12): minimum raised to 15 |
+| A-22 | Only SUPPLIER and BUYER users can sign up. A BUYER adds REVIEWERs to its own company. The first ADMIN is created at startup from environment variables. | Our decision (guide §1.3 roles) | `AuthService`, `OrganizationUserService`, `AdminBootstrap` | Open |
 
 ## Questions for an interview
 

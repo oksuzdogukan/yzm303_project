@@ -47,7 +47,7 @@ Nobody is registered in a new database except the admin. To see the whole flow:
 6. **Reviewer:** log in with the reviewer account, open the application, then *Start review*, *Run automatic evaluation*, *Download* the documents to check them, judge the manual criteria and *Decide*.
 7. The supplier sees the decision and its reasons. The e-mail is in Mailpit: http://localhost:8025.
 
-Admin account: `admin@localready.local` / `admin12345` (for the demo only; see [Configuration](#configuration)).
+Admin account: `admin@localready.local` / `localready-admin-demo` (for the demo only; see [Configuration](#configuration)).
 
 ### Demo data (dev profile)
 
@@ -70,7 +70,7 @@ Docker Compose reads these from a `.env` file. Copy [`.env.example`](.env.exampl
 | Variable | Default | Meaning |
 |---|---|---|
 | `DB_USER`, `DB_PASSWORD` | `localready` | Database account, set when the database is first created |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `admin@localready.local`, `admin12345` | First admin, created only if there is no admin yet |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `admin@localready.local`, `localready-admin-demo` | First admin, created only if there is no admin yet |
 | `JWT_SECRET` | a development value | Signs the login tokens; at least 32 characters. Set your own outside development. Changing it logs everyone out |
 | `SPRING_PROFILES_ACTIVE` | empty | `dev` loads the demo data |
 
@@ -122,6 +122,7 @@ On Windows use `.\mvnw.cmd` instead of `./mvnw`.
 | `JAVA_HOME` is not set, or "release version 21 not supported" | Install JDK 21, set `JAVA_HOME` to it and open a new terminal |
 | `Could not find a valid Docker environment` in the tests | The integration tests need Docker Desktop running |
 | A changed `DB_PASSWORD` or `ADMIN_PASSWORD` has no effect, or the backend cannot connect to the database | The old values are already stored in the database. `docker compose down -v` starts over and **deletes all data** |
+| The backend stops at startup with `ADMIN_PASSWORD must have 15 to 72 characters` | Your `.env` still has the old demo password (`admin12345`). Since PR #46 a password needs at least 15 characters: change `ADMIN_PASSWORD` in `.env` (for example to `localready-admin-demo`) or delete the line. Only a new database creates the admin, so this shows up after `docker compose down -v` |
 | The *Demo user* menu is missing | The backend is not running with the `dev` profile |
 
 ## Backend modules

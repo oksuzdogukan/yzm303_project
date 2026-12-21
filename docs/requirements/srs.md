@@ -34,7 +34,7 @@ LocalReady keeps a supplier's documents in one profile, checks them against crit
 | Supplier | Uploads documents, applies to criteria sets, completes what is missing, reads the result and its reasons | Registers with a company |
 | Buyer | Defines and publishes criteria sets, adds reviewers, searches and compares suppliers | Registers with a company |
 | Reviewer | Works for the buyer company: evaluates applications, judges manual criteria, decides | Added by the buyer |
-| Admin | Can read every assessment and document | Created at startup from the configuration |
+| Admin | Can read every assessment and document; lists companies and users and disables or enables users | Created at startup from the configuration |
 | System (scheduler) | Checks document expiry every day, sends reminders, suspends qualifications | — |
 
 ## 3. Main flow
@@ -72,7 +72,7 @@ The use cases are in [`../uml/use-cases.md`](../uml/use-cases.md), the states of
 
 | ID | Requirement | How it is met | Verified by |
 |---|---|---|---|
-| NFR-01 | Security: access by role and ownership; a supplier sees only its own data; passwords are stored with BCrypt | JWT login. `AssessmentAccess` and `DocumentAccess` hold the access rules. The company always comes from the token, never from the request | `JwtSecurityTest`, `AssessmentControllerTest`, `DocumentFlowTest` (TC-16) |
+| NFR-01 | Security: access by role and ownership; a supplier sees only its own data; passwords are stored with BCrypt | JWT login. `AssessmentAccess` and `DocumentAccess` hold the access rules. The company always comes from the token, never from the request. Passwords have 15 to 72 characters and no composition rules (`Passwords`, desk research D-12) | `JwtSecurityTest`, `AssessmentControllerTest`, `DocumentFlowTest` (TC-16), `RegisterRequestTest` |
 | NFR-02 | Every input is validated on the server | Bean Validation on requests, business rules in the domain, file type checked from the file's content. Errors are returned as problem details (RFC 9457) | `UploadValidatorsTest`, `CriteriaControllerTest` |
 | NFR-03 | A new criterion needs no code change. A new rule type does not change the existing evaluators | Criteria are data (rule type + parameters, stored as JSONB). A new rule type is a Creator and an Evaluator, plus an enum value, a line in `RuleCatalog` and its fields in the criteria form | `EvaluatorContractTest`, `RuleCatalogTest` |
 | NFR-04 | Past assessments stay as they were, with the criteria version and the document data they used | Published versions are immutable; an assessment stores copies of its criteria and documents | `AssessmentPersistenceTest`, `AssessmentServiceTest` |
@@ -92,7 +92,7 @@ The use cases are in [`../uml/use-cases.md`](../uml/use-cases.md), the states of
 | After a resubmission, or after a suspended qualification is reopened, the reviewer must run the evaluation again before deciding. | `Assessment.resubmit`, `Assessment.reopenReview` |
 | Only a supplier or a buyer can register. Reviewers are added by their buyer. | `AuthService`, `OrganizationUserService` |
 
-All rule engine assumptions (A-x) are in [`assumptions.md`](assumptions.md). We could not do the site visit; the assumptions were checked against published rules instead, in [`desk-research.md`](desk-research.md).
+All assumptions (A-x) are in [`assumptions.md`](assumptions.md). We could not do the site visit; the assumptions were checked against published rules instead, in [`desk-research.md`](desk-research.md).
 
 ## 7. Personal data (KVKK)
 
@@ -100,7 +100,8 @@ All rule engine assumptions (A-x) are in [`assumptions.md`](assumptions.md). We 
 - **Why:** to log in, to send notifications, and to show a buyer that a supplier meets its criteria. Nothing is shared with a third party.
 - **Who can see it:** a supplier's files can be opened by the supplier itself and the admin. A buyer company can open only the files recorded in an evaluation of its own: none before the evaluation, and no older uploads (see also L-1). A team list is visible only inside the company.
 - **Protection:** files are stored outside the web root under random names and are downloaded only through an endpoint that checks access.
-- **Missing:** there is no screen to delete an account or export its data, and no consent text at registration. A real deployment would need both.
+- **Informing (KVKK article 10):** the register and add-reviewer forms show an information notice (aydınlatma metni). No consent is asked: the data is needed to provide the account (article 5(2)(c)); see finding D-11 in [`desk-research.md`](desk-research.md).
+- **Missing:** there is no screen to delete an account or export its data. A real deployment would need one, and the notice would name the operator's legal entity.
 
 ## 8. Known limitations
 
@@ -109,7 +110,7 @@ All rule engine assumptions (A-x) are in [`assumptions.md`](assumptions.md). We 
 | L-1 | An evaluation records the supplier's current document of every type, not only the types the criteria ask for | The buyer company can also open a document that no criterion needs, for example a tax certificate |
 | L-2 | Reference projects are not recorded | A `MANUAL_CHECK` criterion covers them: the reviewer checks and writes the reason |
 | L-3 | The profile has no production capacity field | A buyer cannot search or check by capacity |
-| L-4 | The admin has no management screens. Document types are fixed in migration V3; users and companies cannot be edited or disabled in the application | A new document type needs a migration |
+| L-4 | The admin can list companies and users and disable or enable a user, but cannot edit them. Document types are fixed in migration V3. A disabled user's token stays valid until it expires (at most 60 minutes) | A new document type needs a migration |
 | L-5 | A buyer cannot invite a supplier | The supplier finds the criteria set in its list of open sets |
 | L-6 | The buyer side is not notified when an application is submitted | Reviewers look at the application list |
 | L-7 | The system does not check who issued a certificate | See finding D-2 in [`desk-research.md`](desk-research.md) |

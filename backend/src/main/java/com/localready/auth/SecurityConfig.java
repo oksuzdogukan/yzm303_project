@@ -8,6 +8,8 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -22,6 +24,18 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    /**
+     * Login goes only through POST /api/auth/login (AuthService + JWT), never through Spring Security's own
+     * username/password login. Without this bean, Spring Boot creates an in-memory user with a random
+     * password and prints it at startup ("Using generated security password"), which nobody needs.
+     */
+    @Bean
+    public UserDetailsService noSpringSecurityLogin() {
+        return username -> {
+            throw new UsernameNotFoundException("Log in through /api/auth/login");
+        };
     }
 
     @Bean

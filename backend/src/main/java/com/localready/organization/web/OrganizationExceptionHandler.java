@@ -2,6 +2,7 @@ package com.localready.organization.web;
 
 import com.localready.organization.EmailAlreadyUsedException;
 import com.localready.organization.OrganizationNotFoundException;
+import com.localready.organization.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -18,6 +19,11 @@ class OrganizationExceptionHandler {
 
     @ExceptionHandler(OrganizationNotFoundException.class)
     ProblemDetail organizationNotFound(OrganizationNotFoundException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    ProblemDetail userNotFound(UserNotFoundException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 }

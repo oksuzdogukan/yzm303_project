@@ -27,11 +27,13 @@ The diagram is an SVG file, because Mermaid has no use-case notation. To change 
 | List and evaluate applications; override a result; request missing documents; decide | Reviewer | FR-08, FR-09, FR-10 | Applications |
 | Check document expiry, send reminder, suspend qualification | System | FR-11 | `ExpiryCheckJob`, every day at 06:00 |
 | Read all assessments and documents | Admin | NFR-01 | Applications; documents only through the API |
+| Manage users and companies: list them, disable or enable a user | Admin | NFR-01 | Admin |
 
 ## Differences from the guide
 
 - **Create a new version** extends "Create or edit a criteria set" instead of being included in it. A draft is edited directly; a new version is needed only after publishing.
-- **Record reference projects**, **Manage document types** and **Manage users and companies** are not implemented (L-2, L-4).
+- **Record reference projects** and **Manage document types** are not implemented (L-2, L-4).
+- **Manage users and companies** is partly implemented: the admin sees every company and user and can disable or enable a user; editing them is not possible (L-4).
 - **Add a reviewer** is ours. In the guide the admin manages all users; here each buyer adds its own reviewers.
 
 ## One use case in detail: Evaluate an application

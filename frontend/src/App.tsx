@@ -1,8 +1,10 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import Layout from './components/Layout'
+import RequireAdmin from './components/RequireAdmin'
 import RequireBuyer from './components/RequireBuyer'
 import RequireLogin from './components/RequireLogin'
 import HomePage from './pages/HomePage'
+import AdminPage from './pages/admin/AdminPage'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import TeamPage from './pages/organization/TeamPage'
@@ -34,6 +36,7 @@ export default function App() {
           <Route path="suppliers/compare" element={<RequireLogin><ComparePage /></RequireLogin>} />
           <Route path="criteria" element={<RequireBuyer><CriteriaSetListPage /></RequireBuyer>} />
           <Route path="criteria/:setId" element={<RequireBuyer><CriteriaSetPage /></RequireBuyer>} />
+          <Route path="admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
           <Route path="notifications" element={<RequireLogin><NotificationsPage /></RequireLogin>} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Route>

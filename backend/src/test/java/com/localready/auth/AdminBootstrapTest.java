@@ -1,6 +1,7 @@
 package com.localready.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -25,8 +26,8 @@ class AdminBootstrapTest {
     @Test
     void createsAdminWhenThereIsNone() {
         when(users.existsByRole(Role.ADMIN)).thenReturn(false);
-        when(passwordEncoder.encode("admin12345")).thenReturn("bcrypt-hash");
-        var bootstrap = new AdminBootstrap(users, passwordEncoder, "Admin@LocalReady.local", "admin12345");
+        when(passwordEncoder.encode("localready-admin-demo")).thenReturn("bcrypt-hash");
+        var bootstrap = new AdminBootstrap(users, passwordEncoder, "Admin@LocalReady.local", "localready-admin-demo");
 
         assertThat(bootstrap.createAdminIfMissing()).isTrue();
 
@@ -41,7 +42,7 @@ class AdminBootstrapTest {
     @Test
     void doesNothingWhenAnAdminExists() {
         when(users.existsByRole(Role.ADMIN)).thenReturn(true);
-        var bootstrap = new AdminBootstrap(users, passwordEncoder, "admin@localready.local", "admin12345");
+        var bootstrap = new AdminBootstrap(users, passwordEncoder, "admin@localready.local", "localready-admin-demo");
 
         assertThat(bootstrap.createAdminIfMissing()).isFalse();
         verify(users, never()).save(any());
@@ -52,6 +53,17 @@ class AdminBootstrapTest {
         var bootstrap = new AdminBootstrap(users, passwordEncoder, "admin@localready.local", "");
 
         assertThat(bootstrap.createAdminIfMissing()).isFalse();
+        verify(users, never()).save(any());
+    }
+
+    @Test
+    void refusesAShortAdminPassword() {
+        when(users.existsByRole(Role.ADMIN)).thenReturn(false);
+        var bootstrap = new AdminBootstrap(users, passwordEncoder, "admin@localready.local", "admin12345"); // 10
+
+        assertThatThrownBy(bootstrap::createAdminIfMissing)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("ADMIN_PASSWORD");
         verify(users, never()).save(any());
     }
 }

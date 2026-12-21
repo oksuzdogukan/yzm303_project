@@ -1,6 +1,7 @@
 package com.localready.organization.web;
 
 import com.localready.organization.OrganizationUserService;
+import com.localready.organization.Passwords;
 import com.localready.organization.User;
 import com.localready.shared.security.CurrentUserProvider;
 import jakarta.validation.Valid;
@@ -25,7 +26,7 @@ class OrganizationUserController {
     record NewReviewerRequest(
             @NotBlank @Email @Size(max = 255) String email,
             @NotBlank @Size(max = 150) String fullName,
-            @NotBlank @Size(min = 8, max = 72) String password) {
+            @NotBlank @Size(min = Passwords.MIN_LENGTH, max = Passwords.MAX_LENGTH) String password) {
     }
 
     /** DTO: never the entity, never the password hash. */

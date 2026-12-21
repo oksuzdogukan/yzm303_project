@@ -1,6 +1,7 @@
 package com.localready.auth;
 
 import com.localready.organization.Emails;
+import com.localready.organization.Passwords;
 import com.localready.organization.Role;
 import com.localready.organization.User;
 import com.localready.organization.UserRepository;
@@ -48,6 +49,12 @@ class AdminBootstrap implements ApplicationRunner {
         }
         if (users.existsByRole(Role.ADMIN)) {
             return false;
+        }
+        // Same length rule as every other password (A-21). Failing at startup is clearer than an admin
+        // account that silently breaks the rule.
+        if (!Passwords.hasValidLength(password)) {
+            throw new IllegalStateException("ADMIN_PASSWORD must have " + Passwords.MIN_LENGTH
+                    + " to " + Passwords.MAX_LENGTH + " characters");
         }
         String normalized = Emails.normalize(email);
         users.save(new User(normalized, passwordEncoder.encode(password), "Administrator", Role.ADMIN, null));

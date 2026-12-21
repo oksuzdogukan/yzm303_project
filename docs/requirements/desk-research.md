@@ -1,6 +1,6 @@
 # Desk research: checking the rule engine assumptions
 
-We could not do the site visit (guide §15, a +5 bonus), and we do not claim that bonus. To avoid building on untested guesses, we checked the rule engine assumptions in [`assumptions.md`](assumptions.md) against published rules on how buyers judge supplier documents. This file lists what we found. No finding comes from an interview, and none is invented.
+We could not do the site visit (guide §15, a +5 bonus), and we do not claim that bonus. To avoid building on untested guesses, we checked the assumptions in [`assumptions.md`](assumptions.md) against published rules: how buyers judge supplier documents (D-1 … D-8), and the rules for company records, personal data and passwords that the auth / organization module follows (D-9 … D-12). This file lists what we found. No finding comes from an interview, and none is invented.
 
 ## Method
 
@@ -8,16 +8,20 @@ We could not do the site visit (guide §15, a +5 bonus), and we do not claim tha
 - **Context:** Turkish public procurement (EKAP tenders) is the best-documented example of a buyer qualifying local suppliers by documents. A private buyer, as in the guide, is free to set stricter rules; where that matters, the finding says so.
 - **Each finding** (`D-x`, desk finding) gives the source, the passage in its original language, what it means for us, and the assumptions it affects.
 - **Statuses** in `assumptions.md` are updated from these findings. An assumption that no source checks stays **Open**.
-- Accessed on 18/12/2026.
+- Accessed on 18/12/2026 (D-1 … D-8) and 21/12/2026 (D-9 … D-12).
 
 ## Sources
 
 | ID | Source | Copy we read |
 |---|---|---|
-| S-1 | Mal Alımı İhaleleri Uygulama Yönetmeliği (Resmî Gazete 04/03/2009, No. 27159, Mükerrer), consolidated text with amendments up to 18/05/2024 | [hakedis.org copy (PDF)](https://hakedis.org/wp-content/uploads/2017/07/Mal_alim_ihaleleri_uygulama_yonetmeligi_20240518.pdf). Amendments after 18/05/2024 were not checked. |
+| S-1 | Mal Alımı İhaleleri Uygulama Yönetmeliği (Resmî Gazete 04/03/2009, No. 27159, Mükerrer), consolidated text with amendments up to 18/05/2024 | [hakedis.org copy (PDF)](https://hakedis.org/wp-content/uploads/2017/07/Mal_alim_ihaleleri_uygulama_yonetmeligi_20240518.pdf). Amendments after 18/05/2024 were not checked. Article 37 was checked against the official text on mevzuat.gov.tr on 21/12/2026. |
 | S-2 | Kamu İhale Genel Tebliği, article 56 | [herpoz.com copy (PDF)](https://herpoz.com/mevzuat/kamu-ihale-genel-tebligi/madde-56/pdf) |
 | S-3 | IAF MD 21:2018, *Requirements for the Migration to ISO 45001:2018 from OHSAS 18001:2007* | [IAS copy (PDF)](https://cdn-v2.iasonline.org/wp-content/uploads/2021/02/20.-IAF-MD21.pdf) |
 | S-4 | ISO/TC 283 news, *Migration period extended for ISO 45001:2018* (30/03/2020) | [committee.iso.org](https://committee.iso.org/sites/tc283/home/news/content-left-area/news-and-updates/migration-period-extended-for-is.html) |
+| S-5 | T.C. Ticaret Bakanlığı, *Ticaret Sicili* and *Merkezi Sicil Kayıt Sistemi (MERSİS)* | [ticaret.gov.tr/ic-ticaret/ticaret-sicili](https://ticaret.gov.tr/ic-ticaret/ticaret-sicili), [MERSİS page](https://ticaret.gov.tr/ic-ticaret/ticaret-sicili/merkezi-sicil-kayit-sistemi-mersis) |
+| S-6 | 6698 sayılı Kişisel Verilerin Korunması Kanunu (RG 07/04/2016, No. 29677) | Government copies: [aile.gov.tr](https://aile.gov.tr/kvkk/mevzuat/), [mgm.adalet.gov.tr (PDF)](https://mgm.adalet.gov.tr/Resimler/SayfaDokuman/51120191031036698%20KVKK.pdf) |
+| S-7 | Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ (RG 10/03/2018, No. 30356) | [resmigazete.gov.tr](https://resmigazete.gov.tr/eskiler/2018/03/20180310-5.htm), [kvkk.gov.tr](https://www.kvkk.gov.tr/Icerik/4132/aydinlatma-yukumlulugunun-yerine-getirilmesinde-uyulacak-usul-ve-esaslar-hakkinda-teblig) |
+| S-8 | NIST SP 800-63B-4, *Digital Identity Guidelines: Authentication and Authenticator Management* (August 2025), section 3.1.1.2 | [pages.nist.gov](https://pages.nist.gov/800-63-4/sp800-63b/authenticators) (accessed 20/12/2026) |
 
 S-1 and S-2 are copies hosted by third parties; the official texts are on mevzuat.gov.tr and ekap.kik.gov.tr. Before the presentation, compare the quoted passages with the official text.
 
@@ -137,6 +141,93 @@ S-3 also allows one exception: where a national law still requires OHSAS 18001 a
 - **The same split in our model.** A mandatory criterion decides QUALIFIED or NOT QUALIFIED (A-11). An optional criterion only changes the comparison score (A-12).
 
 **Affects:** A-11, A-12.
+
+### Check of S-1, article 37 (used in D-6)
+
+S-1 was read in a third-party copy. Article 37 was compared with the official consolidated text on
+mevzuat.gov.tr on 21/12/2026: the passage quoted in D-6 is the same. Paragraph (3) of the same article adds a detail that supports D-6: the experience document must be for
+**one contract** whose value is at least a share of the offered price or the estimated cost, between 10 %
+and 40 %, set by the buyer.
+
+> "…ihale konusu iş veya benzer işlere ait tek sözleşmeye ilişkin iş deneyimini gösteren belgeler…" (37(3))
+
+*(Experience documents for a single contract of the tendered or similar work.)*
+
+So a public buyer measures experience as proven work of a given size, not as years in business.
+
+### D-9: A company's founding is registered and published
+
+**Source:** S-5.
+
+> "…tescil edilen hususlar Türkiye genelinde sicil kayıtlarının ilanına özgü Türkiye Ticaret Sicili Gazetesi'nde ilan edilmektedir."
+
+*(Registered company facts are published in the Turkish Trade Registry Gazette.)* The same page says all
+238 trade registry offices use MERSİS.
+
+**Meaning for us:** the founding year in the profile is a fact a reviewer can check against a public
+record. This supports working out experience as "this year − founding year" (`SupplierExperience`)
+instead of letting the supplier type any number. The application does not check the year itself:
+MERSİS or e-Devlet integration is out of scope (guide §1.5).
+
+**Affects:** A-6 (how the number is worked out), A-18 (new).
+
+### D-10: Company data is not personal data; a user's name and e-mail are
+
+**Source:** S-6, article 3(1)(d).
+
+> "Kişisel veri: Kimliği belirli veya belirlenebilir gerçek kişiye ilişkin her türlü bilgi"
+
+*(Personal data: any information about an identified or identifiable natural person.)*
+
+**Meaning for us:** the law protects natural persons. A company's name, type, sector, city, founding year
+and employee count are about a legal person and are not personal data. A user's full name and e-mail
+are. This is the split SRS section 7 already uses.
+
+**Affects:** A-19 (new), NFR-07.
+
+### D-11: Our users must be informed, but we do not need their consent
+
+**Sources:** S-6, articles 5(2)(c) and 10; S-7, article 5.
+
+> "Bir sözleşmenin kurulması veya ifasıyla doğrudan doğruya ilgili olması kaydıyla…" (S-6, 5(2)(c))
+
+*(Processing is allowed without consent when it is directly related to making or performing a contract
+and the data of the parties is needed.)* Article 10 says that when data is collected, the person must be
+told who the controller is, the purpose, who may receive the data, the method and legal reason, and
+their rights. S-7, article 5 adds that informing does not depend on the person asking for it.
+
+**Meaning for us:**
+
+- **No consent text is needed** for what we store: name, e-mail and password hash are needed to provide the
+  account, which is a contract basis (5(2)(c)). Asking for consent where another legal reason applies is
+  not required.
+- **An information notice (aydınlatma metni) is needed** wherever the data is collected: the register
+  form and the "add reviewer" form. We have none yet.
+- **SRS section 7** says "no consent text at registration". The accurate wording is "no information notice
+  (aydınlatma metni) at registration or when a reviewer is added".
+
+**Affects:** A-20 (new), NFR-07, SRS §7.
+
+### D-12: Current NIST guidance asks for 15 characters when the password is the only factor
+
+**Source:** S-8, section 3.1.1.2.
+
+> "…a minimum of 15 characters in length."
+
+*(A password used as a single-factor authenticator must have at least 15 characters.)* 8 characters is the
+minimum only when the password is part of multi-factor login. The same section says verifiers should
+allow at least 64 characters, must not impose composition rules (for example "one digit and one symbol"),
+must check the whole password without truncating it, and must store it salted and hashed with a cost factor.
+
+**Meaning for us:** our login is single-factor and accepted 8 characters (`RegisterRequest`,
+`OrganizationUserController`, the register and team pages). The other rules are already met: maximum 72,
+no composition rules, BCrypt (salted, with a cost factor). NIST is a US federal guideline, not Turkish law;
+we use it because KVKK does not set a length.
+
+**Team decision (21/12/2026):** the minimum is raised to 15 (`Passwords.MIN_LENGTH`), also for the
+first admin's password. Accounts created earlier with a shorter password can still log in.
+
+**Affects:** A-21 (new), NFR-01.
 
 ## What we could not check
 

@@ -35,7 +35,7 @@ class OrganizationUserControllerTest {
 
     private static final CurrentUser BUYER = new CurrentUser(4L, UserRole.BUYER, 30L);
     private static final String BODY =
-            "{\"email\":\"ayse@anadolu.com\",\"fullName\":\"Ayşe Yılmaz\",\"password\":\"gizli-sifre\"}";
+            "{\"email\":\"ayse@anadolu.com\",\"fullName\":\"Ayşe Yılmaz\",\"password\":\"ayse-ilk-sifre-2026\"}";
 
     @Autowired MockMvc mvc;
     @MockitoBean OrganizationUserService service;
@@ -47,7 +47,7 @@ class OrganizationUserControllerTest {
         User saved = new User("ayse@anadolu.com", "bcrypt-hash", "Ayşe Yılmaz", Role.REVIEWER,
                 new Organization("Anadolu Makina", OrganizationType.BUYER));
         ReflectionTestUtils.setField(saved, "id", 12L);
-        when(service.addReviewer(BUYER, "ayse@anadolu.com", "Ayşe Yılmaz", "gizli-sifre")).thenReturn(saved);
+        when(service.addReviewer(BUYER, "ayse@anadolu.com", "Ayşe Yılmaz", "ayse-ilk-sifre-2026")).thenReturn(saved);
 
         mvc.perform(post("/api/organization/users/reviewers")
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
@@ -77,5 +77,27 @@ class OrganizationUserControllerTest {
         mvc.perform(post("/api/organization/users/reviewers")
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void passwordOf14CharactersIs400And15IsAccepted() throws Exception {
+        // A-21 / D-12: at least 15 characters for a single-factor password
+        String fourteen = "abcdefghijklmn";
+        String fifteen = "abcdefghijklmno";
+        mvc.perform(post("/api/organization/users/reviewers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"ayse@anadolu.com\",\"fullName\":\"Ayşe\",\"password\":\"" + fourteen + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.password").exists());
+
+        when(users.current()).thenReturn(BUYER);
+        User saved = new User("ayse@anadolu.com", "bcrypt-hash", "Ayşe", Role.REVIEWER,
+                new Organization("Anadolu Makina", OrganizationType.BUYER));
+        ReflectionTestUtils.setField(saved, "id", 13L);
+        when(service.addReviewer(BUYER, "ayse@anadolu.com", "Ayşe", fifteen)).thenReturn(saved);
+        mvc.perform(post("/api/organization/users/reviewers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"ayse@anadolu.com\",\"fullName\":\"Ayşe\",\"password\":\"" + fifteen + "\"}"))
+                .andExpect(status().isCreated());
     }
 }
