@@ -33,6 +33,8 @@ services:
       # First admin account (only created if no admin exists). Change the password outside the demo.
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@localready.local}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+      # Signs the login tokens; at least 32 characters. The default is for development only.
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-dev-only-secret-change-me}
       CORS_ALLOWED_ORIGINS: http://localhost:5173,http://localhost:3000
       # "dev" loads demo data and a header-based login (com.localready.dev). Never in production.
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}

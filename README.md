@@ -71,13 +71,13 @@ Docker Compose reads these from a `.env` file. Copy [`.env.example`](.env.exampl
 |---|---|---|
 | `DB_USER`, `DB_PASSWORD` | `localready` | Database account, set when the database is first created |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `admin@localready.local`, `admin12345` | First admin, created only if there is no admin yet |
+| `JWT_SECRET` | a development value | Signs the login tokens; at least 32 characters. Set your own outside development. Changing it logs everyone out |
 | `SPRING_PROFILES_ACTIVE` | empty | `dev` loads the demo data |
 
 A backend started without Docker Compose also reads:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `JWT_SECRET` | a development value | Signs the login tokens. Set your own outside development. `docker-compose.yml` does not pass it on yet |
 | `JWT_EXPIRATION_MINUTES` | `60` | How long a login lasts |
 | `EXPIRY_CHECK_CRON` | `0 0 6 * * *` | When the daily document expiry check runs; `-` turns it off |
 | `STORAGE_ROOT` | `./data/uploads` | Where uploaded files are stored |
