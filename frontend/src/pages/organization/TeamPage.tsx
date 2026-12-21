@@ -88,11 +88,11 @@ export default function TeamPage() {
               />
             </label>
             <label>
-              First password (at least 8 characters)
+              First password (at least 15 characters)
               <input
                 type="password"
                 required
-                minLength={8}
+                minLength={15}
                 maxLength={72}
                 autoComplete="new-password"
                 value={form.password}

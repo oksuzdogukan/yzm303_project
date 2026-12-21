@@ -87,11 +87,11 @@ export default function RegisterPage() {
           />
         </label>
         <label>
-          Password (at least 8 characters)
+          Password (at least 15 characters)
           <input
             type="password"
             required
-            minLength={8}
+            minLength={15}
             maxLength={72}
             autoComplete="new-password"
             value={form.password}
