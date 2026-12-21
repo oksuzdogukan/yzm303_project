@@ -76,7 +76,7 @@ In "All tests by module", the Owner column is the owner of the module in the gui
 
 <!-- generated:start -->
 
-**Last run:** 21/12/2026 16:15 UTC · commit `fcda9dc` · **310 test runs, 310 passed, 0 failed, 0 skipped**
+**Last run:** 21/12/2026 17:09 UTC · commit `2d4fc36` · **326 test runs, 326 passed, 0 failed, 0 skipped**
 
 ### Test case results
 
@@ -115,8 +115,9 @@ In "All tests by module", the Owner column is the owner of the module in the gui
 | assessment | Doğukan | `CriteriaChangeKeepsDecisionTest` | 1 | 1 | ✅ passed |
 | assessment | Doğukan | `DecisionPolicyConfigTest` | 1 | 1 | ✅ passed |
 | assessment | Doğukan | `AssessmentControllerTest` | 13 | 13 | ✅ passed |
-| auth | Berivan | `AdminBootstrapTest` | 3 | 3 | ✅ passed |
+| auth | Berivan | `AdminBootstrapTest` | 4 | 4 | ✅ passed |
 | auth | Berivan | `JwtSecurityTest` | 6 | 6 | ✅ passed |
+| auth | Berivan | `RegisterRequestTest` | 4 | 4 | ✅ passed |
 | criteria | Yaman | `CriteriaDomainTest` | 3 | 3 | ✅ passed |
 | criteria | Yaman | `CriteriaVersionLifecycleTest` | 7 | 7 | ✅ passed |
 | criteria | Yaman | `CriteriaVersionProviderTest` | 5 | 5 | ✅ passed |
@@ -150,14 +151,16 @@ In "All tests by module", the Owner column is the owner of the module in the gui
 | notification | Tunahan | `NotificationServiceTest` | 3 | 3 | ✅ passed |
 | notification | Tunahan | `EmailNotificationFactoryTest` | 2 | 2 | ✅ passed |
 | notification | Tunahan | `InAppNotificationFactoryTest` | 2 | 2 | ✅ passed |
+| organization | Berivan | `AdminServiceTest` | 6 | 6 | ✅ passed |
 | organization | Berivan | `OrganizationProfileFlowTest` | 1 | 1 | ✅ passed |
 | organization | Berivan | `OrganizationProfileServiceTest` | 7 | 7 | ✅ passed |
 | organization | Berivan | `OrganizationRecipientsTest` | 2 | 2 | ✅ passed |
 | organization | Berivan | `OrganizationSupplierDirectoryTest` | 3 | 3 | ✅ passed |
 | organization | Berivan | `OrganizationUserServiceTest` | 4 | 4 | ✅ passed |
 | organization | Berivan | `SupplierExperienceTest` | 3 | 3 | ✅ passed |
+| organization | Berivan | `AdminControllerTest` | 4 | 4 | ✅ passed |
 | organization | Berivan | `OrganizationProfileControllerTest` | 5 | 5 | ✅ passed |
-| organization | Berivan | `OrganizationUserControllerTest` | 3 | 3 | ✅ passed |
+| organization | Berivan | `OrganizationUserControllerTest` | 4 | 4 | ✅ passed |
 | search | Doğukan | `SearchServiceTest` | 6 | 6 | ✅ passed |
 | search | Doğukan | `SupplierFilterTest` | 5 | 5 | ✅ passed |
 | search | Doğukan | `SearchControllerTest` | 5 | 5 | ✅ passed |
@@ -174,6 +177,6 @@ Every pull request and every push to `main` runs [GitHub Actions](../../.github/
 | Backend (Java 21, Maven) | `./mvnw -B test`: every unit and integration test, with PostgreSQL in Testcontainers; the test reports are kept as an artifact |
 | Frontend (Node 24) | `npm ci`, `npm run lint`, `npm run build` (includes the TypeScript check) |
 
-The run below is on `main` after #45, the same code as section 4: [run 50847883515](https://github.com/oksuzdogukan/yzm303_project/actions/runs/50847883515).
+The screenshot shows the run on `main` after #45. The run for the code of section 4 (commit `2d4fc36`, after #46) also passed: [run 50853415668](https://github.com/oksuzdogukan/yzm303_project/actions/runs/50853415668). Every run is listed under *Actions* on GitHub.
 
 ![GitHub Actions run on main: both jobs passed](ci.png)
