@@ -60,7 +60,7 @@ export default function AssessmentDetailPage() {
         <AssessmentBadge status={assessment.status} />
       </div>
       <p className="muted">
-        Supplier {assessment.supplierId} · Criteria version v{assessment.criteriaVersionId} · Last evaluated{' '}
+        Supplier {assessment.supplierId} · Criteria: {assessment.criteriaSetName} v{assessment.criteriaVersionNumber} · Last evaluated{' '}
         {formatDateTime(assessment.evaluatedAt)}
       </p>
 

@@ -7,6 +7,7 @@ import com.localready.assessment.Assessment;
 import com.localready.assessment.AssessmentCriterion;
 import com.localready.assessment.AssessmentStatus;
 import com.localready.assessment.DocumentSnapshot;
+import com.localready.assessment.port.CriteriaVersionProvider.VersionLabel;
 import com.localready.evaluation.CriterionResult;
 import com.localready.evaluation.ResultSource;
 import com.localready.evaluation.ResultStatus;
@@ -22,24 +23,31 @@ final class AssessmentResponses {
     private AssessmentResponses() {
     }
 
-    /** One row in a list. */
+    /**
+     * One row in a list. {@code criteriaVersionId} is the key for API calls; screens show
+     * {@code criteriaSetName} and {@code criteriaVersionNumber} (v1, v2...).
+     */
     record Summary(long id, long supplierId, long buyerOrganizationId, long criteriaVersionId,
+                   String criteriaSetName, int criteriaVersionNumber,
                    AssessmentStatus status, Boolean qualified, Instant decidedAt) {
 
-        static Summary of(Assessment a) {
+        static Summary of(Assessment a, VersionLabel version) {
             return new Summary(a.id(), a.supplierId(), a.buyerOrganizationId(), a.criteriaVersionId(),
+                    version.setName(), version.versionNumber(),
                     a.status(), a.qualified().orElse(null), a.decidedAt().orElse(null));
         }
     }
 
     /** The explained decision screen (section 3.2 of the guide). */
     record Detail(long id, long supplierId, long buyerOrganizationId, long criteriaVersionId,
+                  String criteriaSetName, int criteriaVersionNumber,
                   AssessmentStatus status, Instant evaluatedAt, String changeRequestNote,
                   Boolean qualified, String decisionSummary, Instant decidedAt, String suspendReason,
                   List<Criterion> criteria, List<DocumentSnapshot> documents) {
 
-        static Detail of(Assessment a) {
+        static Detail of(Assessment a, VersionLabel version) {
             return new Detail(a.id(), a.supplierId(), a.buyerOrganizationId(), a.criteriaVersionId(),
+                    version.setName(), version.versionNumber(),
                     a.status(), a.evaluatedAt().orElse(null), a.changeRequestNote().orElse(null),
                     a.qualified().orElse(null), a.decisionSummary().orElse(null), a.decidedAt().orElse(null),
                     a.suspendReason().orElse(null),

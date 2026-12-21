@@ -112,7 +112,8 @@ public class SearchService {
                 .map(req -> new Row(req.id(), req.name(), req.mandatory(), req.weight(),
                         resultsPerSupplier.stream().map(results -> cell(results.get(req.id()))).toList()))
                 .toList();
-        return new Comparison(criteriaVersionId, columns, rows);
+        var version = criteria.labelOf(criteriaVersionId);
+        return new Comparison(criteriaVersionId, version.setName(), version.versionNumber(), columns, rows);
     }
 
     /** Weighted share of MET criteria, 0-100. Optional criteria count too, so they lower the score when missing. */

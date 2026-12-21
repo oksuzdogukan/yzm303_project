@@ -27,7 +27,7 @@ export default function AssessmentListPage() {
             <tr>
               <th>No.</th>
               {!isSupplier && <th>Supplier</th>}
-              <th>Criteria version</th>
+              <th>Criteria</th>
               <th>Status</th>
               <th>Decided</th>
             </tr>
@@ -39,7 +39,9 @@ export default function AssessmentListPage() {
                   <Link to={`/assessments/${a.id}`}>#{a.id}</Link>
                 </td>
                 {!isSupplier && <td>{a.supplierId}</td>}
-                <td>v{a.criteriaVersionId}</td>
+                <td>
+                  {a.criteriaSetName} v{a.criteriaVersionNumber}
+                </td>
                 <td>
                   <AssessmentBadge status={a.status} />
                 </td>

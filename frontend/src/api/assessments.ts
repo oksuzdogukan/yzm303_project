@@ -16,7 +16,10 @@ export interface AssessmentSummary {
   id: number
   supplierId: number
   buyerOrganizationId: number
+  /** Key for API calls only; show criteriaSetName and criteriaVersionNumber instead. */
   criteriaVersionId: number
+  criteriaSetName: string
+  criteriaVersionNumber: number
   status: AssessmentStatus
   qualified: boolean | null
   decidedAt: string | null

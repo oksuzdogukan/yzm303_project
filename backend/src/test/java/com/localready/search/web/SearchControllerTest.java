@@ -76,7 +76,7 @@ class SearchControllerTest {
     void buyerComparesAgainstOwnCriteria() throws Exception {
         when(users.current()).thenReturn(BUYER);
         when(criteria.ownerOrganizationOf(20L)).thenReturn(30L);
-        when(search.compare(20L, List.of(10L, 11L))).thenReturn(new Comparison(20L, List.of(), List.of()));
+        when(search.compare(20L, List.of(10L, 11L))).thenReturn(new Comparison(20L, "Welding subcontractor qualification", 1, List.of(), List.of()));
 
         mvc.perform(post("/api/suppliers/compare").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"criteriaVersionId\": 20, \"supplierIds\": [10, 11]}"))

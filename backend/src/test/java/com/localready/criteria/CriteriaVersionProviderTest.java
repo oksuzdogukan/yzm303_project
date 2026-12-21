@@ -35,10 +35,23 @@ class CriteriaVersionProviderTest {
         assertFalse(provider.isAvailableForNewApplication(103L));
         assertThrows(IllegalArgumentException.class, () -> provider.requirementsOf(103L));
     }
+    @Test void labelIsSetNameAndVersionNumberNotTheId() {
+        var set = new CriteriaSet(25L, "Suppliers", "", now);
+        var v1 = set.versions().get(0);
+        v1.addRequirement(new RequirementInput("Experience", "", RuleType.MIN_EXPERIENCE_YEARS,
+            RuleParams.of(Map.of("years", 5)), true, 8));
+        v1.publish(now);
+        var v2 = set.createDraftFromLatest(now);
+        when(repository.findById(3L)).thenReturn(Optional.of(v2));   // id 3 is the set's second version
+        var label = provider.labelOf(3L);
+        assertEquals("Suppliers", label.setName());
+        assertEquals(2, label.versionNumber());
+    }
     @Test void unknownVersionRejectedByAllMethods() {
         assertThrows(IllegalArgumentException.class, () -> provider.requirementsOf(999L));
         assertThrows(IllegalArgumentException.class, () -> provider.ownerOrganizationOf(999L));
         assertThrows(IllegalArgumentException.class, () -> provider.isAvailableForNewApplication(999L));
+        assertThrows(IllegalArgumentException.class, () -> provider.labelOf(999L));
     }
     @Test void eligibilityDelegatesToDatabase() {
         when(repository.availableForApplication(102L)).thenReturn(Optional.of(true));

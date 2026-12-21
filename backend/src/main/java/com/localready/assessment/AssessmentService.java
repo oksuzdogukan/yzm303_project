@@ -175,6 +175,11 @@ public class AssessmentService {
         return assessments.findAllByOrderByIdDesc();
     }
 
+    /** The criteria set name and version number of an assessment's version, for the screens. */
+    public CriteriaVersionProvider.VersionLabel versionLabelOf(long criteriaVersionId) {
+        return criteria.labelOf(criteriaVersionId);
+    }
+
     /** Audit trail of one assessment, oldest first. */
     @Transactional(readOnly = true)
     public List<AuditLog> history(long id) {
