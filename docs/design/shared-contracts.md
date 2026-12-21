@@ -152,17 +152,17 @@ A **port** is an interface owned by the module that *uses* it and implemented by
 | `assessment.port.CriteriaVersionProvider` | `List<RequirementSpec> requirementsOf(long versionId)`: criteria of a published version, in display order; `long ownerOrganizationOf(long versionId)`: the buyer organization that owns it; `VersionLabel labelOf(long versionId)`: set name and version number, which screens show instead of the id. All three also work for older versions and for versions of an archived set. `boolean isAvailableForNewApplication(long versionId)`: published, latest published version of its set, and the set is not archived. All three throw `IllegalArgumentException` for an unknown version | assessment, search | criteria (Yaman) | ✅ port · 🔄 `isAvailableForNewApplication` (#12) · 📝 impl |
 | `assessment.port.RequirementChecker` | `RequirementResult check(RequirementSpec, EvaluationContext)`. Real implementation: `RuleCatalog.getInstance().creatorFor(spec.ruleType()).check(spec, ctx)` | assessment, search | Yaman (with `RuleCatalog`) | ✅ port · ✅ impl (`RequirementCheckerImpl`, #18) |
 | `evaluation.policy.DecisionPolicy` | section 2.7 | assessment | Ali (`StrictDecisionPolicy`) | ✅ port · ✅ impl · ✅ bean (`DecisionPolicyConfig`) |
-| `assessment.port.SupplierFactsProvider` | `SupplierFacts factsOf(long supplierId)` → current documents as `DocumentSnapshot(documentId, typeCode, issueDate, expiryDate, sha256)` + experience years (`Integer`, `null` if unknown). Current = newest upload of each type, expired ones included; experience = this year − `organizations.founded_year` | assessment, search | document (`DocumentSupplierFacts`) + organization (`SupplierExperience`), both by Tunahan | ✅ port · 🔄 impl `feature/supplier-facts` |
+| `assessment.port.SupplierFactsProvider` | `SupplierFacts factsOf(long supplierId)` → current documents as `DocumentSnapshot(documentId, typeCode, issueDate, expiryDate, sha256)` + experience years (`Integer`, `null` if unknown). Current = newest upload of each type, expired ones included; experience = this year − `organizations.founded_year` | assessment, search | document (`DocumentSupplierFacts`) + organization (`SupplierExperience`), both by Tunahan | ✅ port · ✅ impl (#30) |
 | `search.port.SupplierDirectory` | `List<SupplierProfile> allSuppliers()`, `Optional<SupplierProfile> find(long id)`; `SupplierProfile(id, name, sector, city)` | search | organization (`OrganizationSupplierDirectory`: every SUPPLIER organization, by name) | ✅ port · 🔄 impl `feature/supplier-directory` |
-| `assessment.port.AssessmentNotifier` | `decided(a)`, `changesRequested(a)`, `suspended(a)`. **Must not throw**: it runs inside the assessment's transaction, and an exception would roll back the reviewer's decision. The implementation only publishes an event and sends after the commit | assessment | notification (Tunahan) | ✅ port · 🔄 `feature/notification` |
+| `assessment.port.AssessmentNotifier` | `decided(a)`, `changesRequested(a)`, `suspended(a)`. **Must not throw**: it runs inside the assessment's transaction, and an exception would roll back the reviewer's decision. The implementation only publishes an event and sends after the commit | assessment | notification (Tunahan) | ✅ port · ✅ impl (#24) |
 | `document.port.EvaluatedDocuments` | `boolean usedBy(long buyerOrganizationId, long supplierId, long documentId)`: the document is in the snapshot of an assessment between them; decides which files the buyer side may open (10.5) | document (`DocumentAccess`) | assessment (`AssessmentEvaluatedDocuments`) | ✅ port · ✅ impl |
-| `notification.port.RecipientDirectory` | `List<Recipient> usersOf(long organizationId)` → `Recipient(userId, email)` of the enabled users of a company | notification | organization (`OrganizationRecipients`, written by Tunahan) | 🔄 `feature/notification` port · 🔄 impl `feature/recipient-directory` |
+| `notification.port.RecipientDirectory` | `List<Recipient> usersOf(long organizationId)` → `Recipient(userId, email)` of the enabled users of a company | notification | organization (`OrganizationRecipients`, written by Tunahan) | ✅ port (#24) · ✅ impl (#29) |
 | `shared.security.CurrentUserProvider` | section 3 | every controller | auth (Berivan) | ✅ port · 🔄 impl `auth.JwtCurrentUserProvider` (branch `berivan-1`) |
 
 **Calls into the assessment module** (Tunahan's expiry job):
 - `AssessmentService.qualifiedOf(supplierId)`: the assessments to check.
 - `AssessmentService.suspend(id, reason, null)`: when a mandatory document expired (`null` actor = system).
-- The job also reads `CriteriaVersionProvider.requirementsOf` to find the mandatory document criteria. 🔄 `document.expiry.ExpiryCheckJob` on `feature/expiry-check` (rules: `docs/uml/sequence-expiry-check.md`).
+- The job also reads `CriteriaVersionProvider.requirementsOf` to find the mandatory document criteria. ✅ `document.expiry.ExpiryCheckJob` (#31) (rules: `docs/uml/sequence-expiry-check.md`).
 
 ### Development profile
 
@@ -229,14 +229,14 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | `ObjectOptimisticLockingFailureException` (two users saved at once) | 409 | shared | ✅ |
 | `UnsupportedOperationException` (placeholder called) | 501 | shared | ✅ |
 | `AssessmentNotFoundException` | 404 | assessment | ✅ |
-| `NotificationNotFoundException` | 404 | notification | 🔄 `feature/notification` |
+| `NotificationNotFoundException` | 404 | notification | ✅ |
 | `IllegalStateTransitionException`, `AssessmentRuleException` | 409 | assessment | ✅ |
 | `InvalidRuleParamsException` | 400 | shared (it extends `IllegalArgumentException`) | ✅ #17 |
 | `UnknownRuleTypeException` | 400 when a buyer saves it; 500 during evaluation (bad stored data) | criteria | 📝 Yaman |
 | `ImmutableVersionException`, `InvalidVersionStateException` | 409 | criteria | 📝 Yaman |
-| `InvalidUploadException` | 400 | shared (it extends `IllegalArgumentException`) | 🔄 `feature/document` |
-| `MaxUploadSizeExceededException` | 400 (not Spring's default 413) | document | 🔄 `feature/document` |
-| `DocumentNotFoundException` | 404 | document | 🔄 `feature/document` |
+| `InvalidUploadException` | 400 | shared (it extends `IllegalArgumentException`) | ✅ |
+| `MaxUploadSizeExceededException` | 400 (not Spring's default 413) | document | ✅ |
+| `DocumentNotFoundException` | 404 | document | ✅ |
 | `EmailAlreadyUsedException` (register, add reviewer) | 409 | organization (`OrganizationExceptionHandler`) | 🔄 `berivan-1` |
 | Not found in other modules | 404 | each module, e.g. `CriteriaVersionNotFoundException` | 📝 |
 
@@ -249,11 +249,11 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | File | Owner | Status |
 |---|---|---|
 | `V2__organization.sql` | Berivan | 🔄 branch `berivan-1` |
-| `V3__document.sql` | Tunahan | 🔄 branch `feature/document` |
+| `V3__document.sql` | Tunahan | ✅ |
 | `V4__criteria.sql` | Yaman | 📝 |
 | `V5__assessment.sql`, `V6__assessment_buyer.sql` | Doğukan | ✅ |
-| `V7__notification.sql` | Tunahan | 🔄 `feature/notification` |
-| `V8__expiry_reminder.sql` | Tunahan | 🔄 `feature/expiry-check` |
+| `V7__notification.sql` | Tunahan | ✅ |
+| `V8__expiry_reminder.sql` | Tunahan | ✅ |
 
 Rules:
 - Never edit a merged migration; add a new file.
@@ -292,12 +292,12 @@ Rules:
 | `GET /api/criteria-sets?open=true`: open criteria sets with their latest published version id, for the apply screen | supplier | ✅ |
 | `GET /api/criteria-sets` and the rest of the criteria API | buyer (own sets) | ✅ |
 | `POST /api/assessments/{id}/start-review`, `/evaluate`, `/criteria/{requirementId}/override`, `/request-changes`, `/decide` | reviewer (own buyer org) | ✅ |
-| `GET /api/notifications`, `POST /api/notifications/{id}/read` | any logged-in user (own) | 🔄 `feature/notification` |
+| `GET /api/notifications`, `POST /api/notifications/{id}/read` | any logged-in user (own) | ✅ |
 | `GET /api/suppliers/search?name&sector&city&documentType*&status*` | buyer, reviewer, admin | ✅ |
 | `POST /api/suppliers/compare` `{criteriaVersionId, supplierIds[2..5]}` | buyer side, own criteria | ✅ |
-| `POST /api/documents` (multipart: `file`, `typeCode`, `issueDate`, optional `expiryDate`), `GET /api/documents` | supplier (own) | 🔄 `feature/document` |
+| `POST /api/documents` (multipart: `file`, `typeCode`, `issueDate`, optional `expiryDate`), `GET /api/documents` | supplier (own) | ✅ |
 | `GET /api/documents/{id}`, `GET /api/documents/{id}/file` | supplier (own), admin; buyer and reviewer: documents used in an evaluation of their own company (10.5) | 🔄 `feature/reviewer-document-access` |
-| `GET /api/documents/types`: document type catalog | any logged-in user | 🔄 `feature/document` |
+| `GET /api/documents/types`: document type catalog | any logged-in user | ✅ |
 | `GET /api/organization/profile`, `PUT /api/organization/profile` `{name, sector, city, foundedYear, employeeCount}`: own company; `foundedYear` 1800 … this year, the source of the experience years | read: any user of the company; change: its SUPPLIER or BUYER user | 🔄 `feature/organization-profile` |
 | `GET /api/dev/users` | dev profile only | ✅ |
 

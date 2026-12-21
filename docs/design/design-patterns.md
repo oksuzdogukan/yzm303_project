@@ -297,7 +297,7 @@ The catalog is easy to test even though it is a Singleton, because it is immutab
 
 ## 3. Abstract Factory
 
-> Code in PR #24 (Tunahan, `feature/notification`).
+> Code: PR #24 (Tunahan), merged into `main`.
 
 ### 3.1 Problem
 

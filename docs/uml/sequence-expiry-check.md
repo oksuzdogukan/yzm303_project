@@ -1,6 +1,6 @@
 # Sequence: daily expiry check and notification
 
-> **Status:** implemented on branch `feature/expiry-check` (`com.localready.document.expiry`).
+> **Status:** ✅ on `main` (#31, `com.localready.document.expiry`).
 
 Requirement FR-11: e-mail and in-app reminder 30, 7 and 1 days before a document expires; when a mandatory document expires, the supplier's qualification is suspended and both sides are told.
 
