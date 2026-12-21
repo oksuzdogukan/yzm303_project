@@ -57,4 +57,5 @@ public class User {
     public LocalDateTime getCreatedAt() { return createdAt; }
 
     public void disable() { this.enabled = false; }
+    public void enable() { this.enabled = true; }
 }

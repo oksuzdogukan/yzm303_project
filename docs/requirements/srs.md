@@ -34,7 +34,7 @@ LocalReady keeps a supplier's documents in one profile, checks them against crit
 | Supplier | Uploads documents, applies to criteria sets, completes what is missing, reads the result and its reasons | Registers with a company |
 | Buyer | Defines and publishes criteria sets, adds reviewers, searches and compares suppliers | Registers with a company |
 | Reviewer | Works for the buyer company: evaluates applications, judges manual criteria, decides | Added by the buyer |
-| Admin | Can read every assessment and document | Created at startup from the configuration |
+| Admin | Can read every assessment and document; lists companies and users and disables or enables users | Created at startup from the configuration |
 | System (scheduler) | Checks document expiry every day, sends reminders, suspends qualifications | — |
 
 ## 3. Main flow
@@ -110,7 +110,7 @@ All rule engine assumptions (A-x) are in [`assumptions.md`](assumptions.md). We 
 | L-1 | An evaluation records the supplier's current document of every type, not only the types the criteria ask for | The buyer company can also open a document that no criterion needs, for example a tax certificate |
 | L-2 | Reference projects are not recorded | A `MANUAL_CHECK` criterion covers them: the reviewer checks and writes the reason |
 | L-3 | The profile has no production capacity field | A buyer cannot search or check by capacity |
-| L-4 | The admin has no management screens. Document types are fixed in migration V3; users and companies cannot be edited or disabled in the application | A new document type needs a migration |
+| L-4 | The admin can list companies and users and disable or enable a user, but cannot edit them. Document types are fixed in migration V3. A disabled user's token stays valid until it expires (at most 60 minutes) | A new document type needs a migration |
 | L-5 | A buyer cannot invite a supplier | The supplier finds the criteria set in its list of open sets |
 | L-6 | The buyer side is not notified when an application is submitted | Reviewers look at the application list |
 | L-7 | The system does not check who issued a certificate | See finding D-2 in [`desk-research.md`](desk-research.md) |
