@@ -1,4 +1,3 @@
-
 package com.localready.evaluation;
 
 import org.junit.jupiter.api.DisplayName;
@@ -96,11 +95,11 @@ class RuleCatalogTest {
         );
 
         for (RuleType type : RuleType.values()) {
-            assertNotNull(catalog.creatorFor(type));
-            assertEquals(
-                    type,
-                    catalog.creatorFor(type).type()
-            );
+            var creator = catalog.creatorFor(type);
+
+            assertNotNull(creator);
+            assertEquals(type, creator.type());
+            assertSame(creator, catalog.creatorFor(type));
         }
     }
 }
