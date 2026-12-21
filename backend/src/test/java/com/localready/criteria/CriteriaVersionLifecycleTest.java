@@ -38,6 +38,14 @@ class CriteriaVersionLifecycleTest {
         v2.publish(NOW.plusSeconds(2)); var v3 = set.createDraftFromLatest(NOW.plusSeconds(3));
         assertEquals(3, v3.versionNumber()); assertEquals(60, v3.requirements().getFirst().params().requireInt("minRemainingDays"));
     }
+    @Test void tc14_addingToTheCopyLeavesTheOriginalUnchanged() {
+        var set = set(); var v1 = set.versions().getFirst(); v1.addRequirement(input(30)); v1.publish(NOW);
+        var v2 = set.createDraftFromLatest(NOW.plusSeconds(1));
+        v2.addRequirement(new RequirementInput("Environment", "", RuleType.DOCUMENT_VALID,
+            RuleParams.of(Map.of("documentTypes", List.of("ISO_14001"), "minRemainingDays", 0)), false, 1));
+        assertEquals(2, v2.requirements().size()); assertEquals(1, v1.requirements().size());
+        assertEquals("Safety", v1.requirements().getFirst().name()); assertEquals(VersionStatus.PUBLISHED, v1.status());
+    }
     @Test void rejectsSecondDraft() {
         var set = set(); assertThrows(InvalidVersionStateException.class, () -> set.createDraftFromLatest(NOW));
         var v = set.versions().getFirst(); v.addRequirement(input(30)); v.publish(NOW);
