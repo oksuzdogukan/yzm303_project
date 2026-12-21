@@ -167,4 +167,13 @@ In "All tests by module", the Owner column is the owner of the module in the gui
 
 ## 5. CI
 
-_Add a screenshot of the GitHub Actions run on `main` here before submission (CI: Berivan)._
+Every pull request and every push to `main` runs [GitHub Actions](../../.github/workflows/ci.yml) (set up by Berivan) with two jobs:
+
+| Job | What it runs |
+|---|---|
+| Backend (Java 21, Maven) | `./mvnw -B test`: every unit and integration test, with PostgreSQL in Testcontainers; the test reports are kept as an artifact |
+| Frontend (Node 24) | `npm ci`, `npm run lint`, `npm run build` (includes the TypeScript check) |
+
+The run below is on `main` after #45, the same code as section 4: [run 50847883515](https://github.com/oksuzdogukan/yzm303_project/actions/runs/50847883515).
+
+![GitHub Actions run on main: both jobs passed](ci.png)
