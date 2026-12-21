@@ -7,9 +7,11 @@ import com.localready.evaluation.ResultStatus;
 
 /**
  * Suppliers side by side against one criteria version (FR-12): one column per supplier,
- * one row per criterion.
+ * one row per criterion. Screens name the version by {@code criteriaSetName} and
+ * {@code criteriaVersionNumber}; {@code criteriaVersionId} is only the key.
  */
-public record Comparison(long criteriaVersionId, List<Column> suppliers, List<Row> rows) {
+public record Comparison(long criteriaVersionId, String criteriaSetName, int criteriaVersionNumber,
+                         List<Column> suppliers, List<Row> rows) {
 
     /** Where a column's results come from. */
     public enum Source {

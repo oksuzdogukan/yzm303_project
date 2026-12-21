@@ -41,4 +41,16 @@ public interface CriteriaVersionProvider {
      * @throws IllegalArgumentException if the version does not exist
      */
     long ownerOrganizationOf(long criteriaVersionId);
+
+    /**
+     * How screens name this version: the criteria set's name and the version number (v1, v2...).
+     * The version id is a database key and means nothing to a user. Works for every version.
+     *
+     * @throws IllegalArgumentException if the version does not exist
+     */
+    VersionLabel labelOf(long criteriaVersionId);
+
+    /** "Welding subcontractor qualification", 2 is shown as "Welding subcontractor qualification v2". */
+    record VersionLabel(String setName, int versionNumber) {
+    }
 }

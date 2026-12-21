@@ -23,6 +23,7 @@ public class CriteriaSetVersion {
     }
     public Long id() { return id; }
     public int versionNumber() { return versionNumber; }
+    CriteriaSet criteriaSet() { return criteriaSet; }
     public VersionStatus status() { return status; }
     public Instant createdAt() { return createdAt; }
     public Instant publishedAt() { return publishedAt; }

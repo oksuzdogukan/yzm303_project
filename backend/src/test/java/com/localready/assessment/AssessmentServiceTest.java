@@ -28,6 +28,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.localready.assessment.port.AssessmentNotifier;
 import com.localready.assessment.port.CriteriaVersionProvider;
+import com.localready.assessment.port.CriteriaVersionProvider.VersionLabel;
 import com.localready.assessment.port.RequirementChecker;
 import com.localready.assessment.port.SupplierFactsProvider.SupplierFacts;
 import com.localready.evaluation.CriterionResult;
@@ -94,6 +95,11 @@ class AssessmentServiceTest {
             @Override
             public long ownerOrganizationOf(long criteriaVersionId) {
                 return BUYER;
+            }
+
+            @Override
+            public VersionLabel labelOf(long criteriaVersionId) {
+                return new VersionLabel("Welding subcontractor qualification", 1);
             }
         };
         var runner = new EvaluationRunner(criteria, supplierId -> new SupplierFacts(List.of(iso), 8), checker, clock);

@@ -25,7 +25,7 @@ export default function ComparePage() {
       {data && (
         <>
           <p className="muted">
-            Criteria version v{data.criteriaVersionId}. "Preview": the supplier has not applied for this version; the
+            Criteria: {data.criteriaSetName} v{data.criteriaVersionNumber}. "Preview": the supplier has not applied for this version; the
             result was calculated now from current documents, and manual criteria await a reviewer.
           </p>
           <div className="table-scroll">

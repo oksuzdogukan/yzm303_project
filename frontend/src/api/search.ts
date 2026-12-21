@@ -29,6 +29,8 @@ export function searchSuppliers(form: SearchForm): Promise<SupplierMatch[]> {
 
 export interface Comparison {
   criteriaVersionId: number
+  criteriaSetName: string
+  criteriaVersionNumber: number
   suppliers: {
     supplierId: number
     name: string

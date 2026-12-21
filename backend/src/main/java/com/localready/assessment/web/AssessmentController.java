@@ -1,7 +1,9 @@
 package com.localready.assessment.web;
 
 import java.net.URI;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.localready.assessment.Assessment;
 import com.localready.assessment.AssessmentService;
+import com.localready.assessment.port.CriteriaVersionProvider.VersionLabel;
 import com.localready.assessment.web.AssessmentResponses.Detail;
 import com.localready.assessment.web.AssessmentResponses.HistoryEntry;
 import com.localready.assessment.web.AssessmentResponses.Summary;
@@ -55,7 +58,11 @@ public class AssessmentController {
             case SUPPLIER -> service.ofSupplier(user.organizationId());
             case BUYER, REVIEWER -> service.ofBuyer(user.organizationId());
         };
-        return found.stream().map(Summary::of).toList();
+        // Many rows share a version: ask the criteria module once per version, not once per row.
+        Map<Long, VersionLabel> labels = new HashMap<>();
+        return found.stream()
+                .map(a -> Summary.of(a, labels.computeIfAbsent(a.criteriaVersionId(), service::versionLabelOf)))
+                .toList();
     }
 
     @GetMapping("/{id}")
@@ -63,7 +70,7 @@ public class AssessmentController {
         CurrentUser user = users.current();
         Assessment assessment = service.get(id);
         access.requireCanView(user, assessment);
-        return Detail.of(assessment);
+        return detail(assessment);
     }
 
     @GetMapping("/{id}/history")
@@ -80,26 +87,26 @@ public class AssessmentController {
         CurrentUser user = users.current();
         access.requireRole(user, UserRole.SUPPLIER);
         Assessment created = service.apply(user.organizationId(), request.criteriaVersionId(), user.userId());
-        return ResponseEntity.created(URI.create("/api/assessments/" + created.id())).body(Detail.of(created));
+        return ResponseEntity.created(URI.create("/api/assessments/" + created.id())).body(detail(created));
     }
 
     @PostMapping("/{id}/submit")
     public Detail submit(@PathVariable long id) {
         CurrentUser user = supplierOf(id);
-        return Detail.of(service.submit(id, user.userId()));
+        return detail(service.submit(id, user.userId()));
     }
 
     @PostMapping("/{id}/resubmit")
     public Detail resubmit(@PathVariable long id) {
         CurrentUser user = supplierOf(id);
-        return Detail.of(service.resubmit(id, user.userId()));
+        return detail(service.resubmit(id, user.userId()));
     }
 
     /** Supplier renewed the expired document of a suspended assessment. */
     @PostMapping("/{id}/reopen")
     public Detail reopen(@PathVariable long id) {
         CurrentUser user = supplierOf(id);
-        return Detail.of(service.reopenReview(id, user.userId()));
+        return detail(service.reopenReview(id, user.userId()));
     }
 
     // ---- reviewer actions ------------------------------------------------------------------
@@ -107,13 +114,13 @@ public class AssessmentController {
     @PostMapping("/{id}/start-review")
     public Detail startReview(@PathVariable long id) {
         CurrentUser user = reviewerOf(id);
-        return Detail.of(service.startReview(id, user.userId()));
+        return detail(service.startReview(id, user.userId()));
     }
 
     @PostMapping("/{id}/evaluate")
     public Detail evaluate(@PathVariable long id) {
         CurrentUser user = reviewerOf(id);
-        return Detail.of(service.runEvaluation(id, user.userId()));
+        return detail(service.runEvaluation(id, user.userId()));
     }
 
     @PostMapping("/{id}/criteria/{requirementId}/override")
@@ -121,23 +128,27 @@ public class AssessmentController {
                            @Valid @RequestBody AssessmentRequests.Override request) {
         CurrentUser user = reviewerOf(id);
         var result = new RequirementResult(request.status(), request.reason(), request.requiredAction());
-        return Detail.of(service.overrideResult(id, requirementId, result, user.userId()));
+        return detail(service.overrideResult(id, requirementId, result, user.userId()));
     }
 
     @PostMapping("/{id}/request-changes")
     public Detail requestChanges(@PathVariable long id,
                                  @Valid @RequestBody AssessmentRequests.RequestChanges request) {
         CurrentUser user = reviewerOf(id);
-        return Detail.of(service.requestChanges(id, request.note(), user.userId()));
+        return detail(service.requestChanges(id, request.note(), user.userId()));
     }
 
     @PostMapping("/{id}/decide")
     public Detail decide(@PathVariable long id) {
         CurrentUser user = reviewerOf(id);
-        return Detail.of(service.decide(id, user.userId()));
+        return detail(service.decide(id, user.userId()));
     }
 
     // ---- helpers ---------------------------------------------------------------------------
+
+    private Detail detail(Assessment assessment) {
+        return Detail.of(assessment, service.versionLabelOf(assessment.criteriaVersionId()));
+    }
 
     private CurrentUser supplierOf(long id) {
         CurrentUser user = users.current();

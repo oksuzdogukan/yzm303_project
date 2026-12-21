@@ -30,6 +30,7 @@ import com.localready.assessment.AssessmentNotFoundException;
 import com.localready.assessment.AssessmentService;
 import com.localready.assessment.AssessmentStatus;
 import com.localready.assessment.IllegalStateTransitionException;
+import com.localready.assessment.port.CriteriaVersionProvider.VersionLabel;
 import com.localready.evaluation.CriterionResult;
 import com.localready.evaluation.RequirementResult;
 import com.localready.evaluation.RuleParams;
@@ -67,6 +68,7 @@ class AssessmentControllerTest {
     void setUp() {
         draft = withId(Assessment.draft(SUPPLIER_ORG, BUYER_ORG, 20L), 1L);
         when(service.get(1L)).thenReturn(draft);
+        when(service.versionLabelOf(20L)).thenReturn(new VersionLabel("Welding subcontractor qualification", 1));
     }
 
     @Test
@@ -78,7 +80,10 @@ class AssessmentControllerTest {
                         .content("{\"criteriaVersionId\": 20}"))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/assessments/1"))
-                .andExpect(jsonPath("$.status").value("DRAFT"));
+                .andExpect(jsonPath("$.status").value("DRAFT"))
+                .andExpect(jsonPath("$.criteriaVersionId").value(20))
+                .andExpect(jsonPath("$.criteriaSetName").value("Welding subcontractor qualification"))
+                .andExpect(jsonPath("$.criteriaVersionNumber").value(1));
     }
 
     @Test
@@ -184,7 +189,9 @@ class AssessmentControllerTest {
         when(service.ofBuyer(BUYER_ORG)).thenReturn(List.of());
 
         when(users.current()).thenReturn(SUPPLIER);
-        mvc.perform(get("/api/assessments")).andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(get("/api/assessments"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].criteriaVersionNumber").value(1));   // the number, not the id 20
 
         when(users.current()).thenReturn(REVIEWER);
         mvc.perform(get("/api/assessments")).andExpect(jsonPath("$.length()").value(0));

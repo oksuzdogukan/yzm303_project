@@ -39,6 +39,12 @@ public class CriteriaVersionProviderImpl implements CriteriaVersionProvider {
         return versions.availableForApplication(versionId).orElseThrow(() -> unknown(versionId));
     }
 
+    @Override
+    public VersionLabel labelOf(long versionId) {
+        CriteriaSetVersion version = versions.findById(versionId).orElseThrow(() -> unknown(versionId));
+        return new VersionLabel(version.criteriaSet().name(), version.versionNumber());
+    }
+
     private static IllegalArgumentException unknown(long id) {
         return new IllegalArgumentException("Unknown criteria version: " + id);
     }

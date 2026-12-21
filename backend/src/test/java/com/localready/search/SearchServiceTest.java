@@ -25,6 +25,7 @@ import com.localready.assessment.AssessmentStatus;
 import com.localready.assessment.DocumentSnapshot;
 import com.localready.assessment.EvaluationRunner;
 import com.localready.assessment.port.CriteriaVersionProvider;
+import com.localready.assessment.port.CriteriaVersionProvider.VersionLabel;
 import com.localready.assessment.port.RequirementChecker;
 import com.localready.assessment.port.SupplierFactsProvider;
 import com.localready.assessment.port.SupplierFactsProvider.SupplierFacts;
@@ -95,6 +96,11 @@ class SearchServiceTest {
             @Override
             public long ownerOrganizationOf(long criteriaVersionId) {
                 return BUYER;
+            }
+
+            @Override
+            public VersionLabel labelOf(long criteriaVersionId) {
+                return new VersionLabel("Welding subcontractor qualification", 1);
             }
         };
         // fake rule engine: MET if a valid document of the criterion's name exists
