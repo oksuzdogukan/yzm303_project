@@ -2,8 +2,8 @@ package com.localready.document.web;
 
 import org.springframework.stereotype.Component;
 
-import com.localready.assessment.AssessmentService;
 import com.localready.document.Document;
+import com.localready.document.port.EvaluatedDocuments;
 import com.localready.shared.security.CurrentUser;
 import com.localready.shared.security.ForbiddenException;
 import com.localready.shared.security.UserRole;
@@ -20,10 +20,10 @@ import com.localready.shared.security.UserRole;
 @Component
 public class DocumentAccess {
 
-    private final AssessmentService assessments;
+    private final EvaluatedDocuments evaluatedDocuments;
 
-    public DocumentAccess(AssessmentService assessments) {
-        this.assessments = assessments;
+    public DocumentAccess(EvaluatedDocuments evaluatedDocuments) {
+        this.evaluatedDocuments = evaluatedDocuments;
     }
 
     public void requireSupplier(CurrentUser user) {
@@ -37,7 +37,7 @@ public class DocumentAccess {
             case ADMIN -> true;
             case SUPPLIER -> user.belongsTo(document.supplierId());
             case BUYER, REVIEWER ->
-                    assessments.usedDocument(user.organizationId(), document.supplierId(), document.id());
+                    evaluatedDocuments.usedBy(user.organizationId(), document.supplierId(), document.id());
         };
         if (!allowed) {
             throw new ForbiddenException("You may not open this document");
