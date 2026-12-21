@@ -92,7 +92,7 @@ The use cases are in [`../uml/use-cases.md`](../uml/use-cases.md), the states of
 | After a resubmission, or after a suspended qualification is reopened, the reviewer must run the evaluation again before deciding. | `Assessment.resubmit`, `Assessment.reopenReview` |
 | Only a supplier or a buyer can register. Reviewers are added by their buyer. | `AuthService`, `OrganizationUserService` |
 
-All rule engine assumptions (A-x) are in [`assumptions.md`](assumptions.md). We could not do the site visit; the assumptions were checked against published rules instead, in [`desk-research.md`](desk-research.md).
+All assumptions (A-x) are in [`assumptions.md`](assumptions.md). We could not do the site visit; the assumptions were checked against published rules instead, in [`desk-research.md`](desk-research.md).
 
 ## 7. Personal data (KVKK)
 
