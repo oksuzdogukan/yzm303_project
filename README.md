@@ -51,13 +51,25 @@ Admin account: `admin@localready.local` / `localready-admin-demo` (for the demo 
 
 ### Demo data (normal profile)
 
-With the application running, one command fills it with a buyer, a reviewer, three suppliers, their documents and applications (needs Node 24):
+With the application running, one command fills it with two buyers and their reviewers, three suppliers, their documents and applications (needs Node 24):
 
 ```bash
 node scripts/seed-demo.mjs
 ```
 
-It prints the accounts and their password. Two applications are already decided; the one of Yıldız Kaynak is submitted and waits for a live review. The script uses the REST API and stops if the data is already there. For demos only.
+Every demo account has the password `localready-demo-2026`:
+
+| Role | Company | E-mail | State after the script |
+|---|---|---|---|
+| Buyer | Anadolu Makina | `buyer@anadolu.example` | *Welding subcontractor qualification* is published |
+| Reviewer | Anadolu Makina | `reviewer@anadolu.example` | One application waits for review |
+| Buyer | Marmara Otomotiv | `buyer@marmara.example` | *Painting subcontractor qualification* is published |
+| Reviewer | Marmara Otomotiv | `reviewer@marmara.example` | No applications yet, so a supplier can apply live |
+| Supplier | Yıldız Kaynak Atölyesi | `info@yildiz.example` | Applied to Anadolu Makina, submitted; ISO 45001 is missing |
+| Supplier | Demir Metal San. | `info@demir.example` | Not qualified at Anadolu Makina: ISO 45001 has expired |
+| Supplier | Cam Boya Ltd. | `info@cam.example` | Not qualified at Anadolu Makina: ISO 9001 ends too soon, too little experience |
+
+The admin account is the one under [First steps](#first-steps). The script uses the REST API and adds only what is missing. For demos only: never run it on a real installation, because the password is public.
 
 ### Demo data (dev profile)
 

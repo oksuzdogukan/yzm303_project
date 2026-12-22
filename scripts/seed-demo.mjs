@@ -8,8 +8,8 @@
 
 const API = (process.env.API_URL ?? 'http://localhost:8080') + '/api'
 const PASSWORD = 'localready-demo-2026'
-const BUYER = 'buyer@anadolu.example'
-const REVIEWER = 'reviewer@anadolu.example'
+const ANADOLU = { buyer: 'buyer@anadolu.example', reviewer: 'reviewer@anadolu.example' }
+const MARMARA = { buyer: 'buyer@marmara.example', reviewer: 'reviewer@marmara.example' }
 
 async function call(method, path, token, body) {
   const headers = token ? { Authorization: `Bearer ${token}` } : {}
@@ -77,22 +77,18 @@ async function upload(token, company, typeCode, issued, expires) {
   await call('POST', '/documents', token, form)
 }
 
-async function createCriteria(buyer) {
-  const { id: setId } = await call('POST', '/criteria-sets', buyer, {
-    name: 'Welding subcontractor qualification',
-    description: 'What a welding subcontractor needs to work with us',
+const validDocument = (type, minRemainingDays) => ({ documentTypes: [type], minRemainingDays })
+
+/** Registers a buyer company with one reviewer and one published criteria set. */
+async function createBuyer(emails, company, shortName, set) {
+  const buyer = await register(emails.buyer, `${shortName} Buyer`, 'BUYER', company)
+  await call('POST', '/organization/users/reviewers', buyer, {
+    email: emails.reviewer, fullName: `${shortName} Reviewer`, password: PASSWORD,
   })
+  const { id: setId } = await call('POST', '/criteria-sets', buyer, { name: set.name, description: set.description })
   const [{ id: versionId }] = await call('GET', `/criteria-sets/${setId}/versions`, buyer)   // draft v1
   const version = `/criteria-sets/${setId}/versions/${versionId}`
-  const document = (type, minRemainingDays) => ({ documentTypes: [type], minRemainingDays })
-  const requirements = [
-    ['Valid ISO 9001', 'DOCUMENT_VALID', document('ISO_9001', 30), true, 3],
-    ['OHS certificate', 'DOCUMENT_VALID', document('ISO_45001', 0), true, 3],
-    ['At least 5 years of experience', 'MIN_EXPERIENCE_YEARS', { years: 5 }, true, 2],
-    ['Reference projects', 'MANUAL_CHECK', { guidance: 'Check the reference project documents' }, true, 2],
-    ['ISO 14001', 'DOCUMENT_VALID', document('ISO_14001', 0), false, 1],
-  ]
-  for (const [name, ruleType, params, mandatory, weight] of requirements) {
+  for (const [name, ruleType, params, mandatory, weight] of set.requirements) {
     await call('POST', `${version}/requirements`, buyer, { name, ruleType, params, mandatory, weight })
   }
   await call('POST', `${version}/publish`, buyer)
@@ -113,29 +109,34 @@ async function reviewAndDecide(reviewer, id, referenceNote) {
     status: 'MET',
     reason: referenceNote,
   })
-  return (await call('POST', `/assessments/${id}/decide`, reviewer)).status
+  await call('POST', `/assessments/${id}/decide`, reviewer)
 }
 
-/** Stops with a clear message when the data would be useless or doubled. */
+/** Stops with a clear message when the data would be useless. */
 async function checkBackend() {
   await call('GET', '/health').catch(() => {
     throw new Error(`No backend at ${API}. Start it with "docker compose up --build" and wait until it is ready.`)
   })
   const isDev = await call('GET', '/dev/users').then(() => true, () => false)
   if (isDev) throw new Error('The backend runs with the "dev" profile, which has its own demo data. Start it without that profile.')
-  const alreadySeeded = await login(BUYER).then(() => true, () => false)
-  if (alreadySeeded) throw new Error('The demo data is already there. Nothing was changed.')
 }
 
-async function main() {
-  await checkBackend()
+const exists = (email) => login(email).then(() => true, () => false)
 
-  const buyer = await register(BUYER, 'Anadolu Buyer', 'BUYER', 'Anadolu Makina')
-  await call('POST', '/organization/users/reviewers', buyer, {
-    email: REVIEWER, fullName: 'Anadolu Reviewer', password: PASSWORD,
+/** Anadolu Makina with three suppliers: two decided applications, one waiting for a live review. */
+async function seedAnadolu() {
+  const versionId = await createBuyer(ANADOLU, 'Anadolu Makina', 'Anadolu', {
+    name: 'Welding subcontractor qualification',
+    description: 'What a welding subcontractor needs to work with us',
+    requirements: [
+      ['Valid ISO 9001', 'DOCUMENT_VALID', validDocument('ISO_9001', 30), true, 3],
+      ['OHS certificate', 'DOCUMENT_VALID', validDocument('ISO_45001', 0), true, 3],
+      ['At least 5 years of experience', 'MIN_EXPERIENCE_YEARS', { years: 5 }, true, 2],
+      ['Reference projects', 'MANUAL_CHECK', { guidance: 'Check the reference project documents' }, true, 2],
+      ['ISO 14001', 'DOCUMENT_VALID', validDocument('ISO_14001', 0), false, 1],
+    ],
   })
-  const reviewer = await login(REVIEWER)
-  const versionId = await createCriteria(buyer)
+  const reviewer = await login(ANADOLU.reviewer)
 
   const year = new Date().getFullYear()
   const supplier = async (email, fullName, name, sector, city, age, employeeCount) => {
@@ -150,26 +151,53 @@ async function main() {
   // Yıldız Kaynak: no ISO 45001 yet. Submitted only, so the review can be shown live.
   await upload(yildiz, 'Yildiz Kaynak Atolyesi', 'ISO_9001', -730, 243)
   await upload(yildiz, 'Yildiz Kaynak Atolyesi', 'ISO_14001', -1088, 7)
-  const live = await apply(yildiz, versionId)
+  await apply(yildiz, versionId)
 
   // Demir Metal: ISO 45001 expired two months ago.
   await upload(demir, 'Demir Metal San.', 'ISO_9001', -365, 365)
   await upload(demir, 'Demir Metal San.', 'ISO_45001', -1000, -60)
-  const demirStatus = await reviewAndDecide(reviewer, await apply(demir, versionId), 'Three reference projects checked')
+  await reviewAndDecide(reviewer, await apply(demir, versionId), 'Three reference projects checked')
 
   // Cam Boya: ISO 9001 has 10 days left (30 required) and only 3 years of experience.
   await upload(cam, 'Cam Boya Ltd.', 'ISO_9001', -1085, 10)
   await upload(cam, 'Cam Boya Ltd.', 'ISO_45001', -365, 365)
   await upload(cam, 'Cam Boya Ltd.', 'ISO_14001', -365, 730)
-  const camStatus = await reviewAndDecide(reviewer, await apply(cam, versionId), 'Two welding projects checked')
+  await reviewAndDecide(reviewer, await apply(cam, versionId), 'Two welding projects checked')
+}
 
-  console.log(`Demo data is ready. Password of every account: ${PASSWORD}
+/** Marmara Otomotiv: other criteria and no applications yet, so a supplier can apply live. */
+async function seedMarmara() {
+  await createBuyer(MARMARA, 'Marmara Otomotiv', 'Marmara', {
+    name: 'Painting subcontractor qualification',
+    description: 'What a painting subcontractor needs to work with us',
+    requirements: [
+      ['Valid ISO 9001', 'DOCUMENT_VALID', validDocument('ISO_9001', 0), true, 3],
+      ['Environmental certificate', 'DOCUMENT_VALID', validDocument('ISO_14001', 0), true, 3],
+      ['At least 2 years of experience', 'MIN_EXPERIENCE_YEARS', { years: 2 }, true, 2],
+    ],
+  })
+}
 
-  Buyer      ${BUYER}
-  Reviewer   ${REVIEWER}
-  Supplier   info@yildiz.example   application #${live}: SUBMITTED, ready for a live review
-  Supplier   info@demir.example    ${demirStatus}
-  Supplier   info@cam.example      ${camStatus}`)
+/** Adds only the buyers that are missing, so it is safe to run again. */
+async function main() {
+  await checkBackend()
+  let added = 0
+  for (const [name, emails, seed] of [['Anadolu Makina', ANADOLU, seedAnadolu], ['Marmara Otomotiv', MARMARA, seedMarmara]]) {
+    if (await exists(emails.buyer)) {
+      console.log(`${name}: already there, not changed`)
+    } else {
+      await seed()
+      added++
+      console.log(`${name}: added`)
+    }
+  }
+  if (added === 0) return
+  console.log(`
+Password of every demo account: ${PASSWORD}
+
+  Anadolu Makina     ${ANADOLU.buyer}, ${ANADOLU.reviewer}
+  Marmara Otomotiv   ${MARMARA.buyer}, ${MARMARA.reviewer}
+  Suppliers          info@yildiz.example, info@demir.example, info@cam.example`)
 }
 
 main().catch((error) => {
