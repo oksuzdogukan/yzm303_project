@@ -15,5 +15,6 @@ SRS, UML diagrams, design-pattern explanations, test report, AI-use log and indu
 | [testing/test-report.md](testing/test-report.md) | Doğukan (compiles), everyone (tests) | TC-01 … TC-20 catalog and generated results |
 | [requirements/assumptions.md](requirements/assumptions.md) | Ali | Assumptions (A-x) of the rule engine and the auth / organization module, and their status |
 | [requirements/desk-research.md](requirements/desk-research.md) | Ali | Findings (D-x) from published rules that check the assumptions, in place of the site visit |
+| [ai-use-log.md](ai-use-log.md) | everyone | Where each member used an AI tool, what it produced and how it was checked |
 
 Diagrams are written in [Mermaid](https://mermaid.js.org/); GitHub draws them in the file view. The use-case diagram is an SVG file, because Mermaid has no use-case notation. For slides, paste a block into <https://mermaid.live> and export PNG/SVG.

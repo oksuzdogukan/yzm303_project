@@ -4,7 +4,7 @@ Figure 6 of the project guide, drawn from the code. Three patterns work in one f
 
 In the code, evaluating and deciding are two requests, because the reviewer must judge manual criteria in between.
 
-Participants marked *(planned)* are not merged yet; their place is fixed by the ports in [shared-contracts.md](../design/shared-contracts.md#4-ports-between-modules).
+Participants with a module name in brackets are ports: the assessment module calls an interface, and the module named implements it (see [shared-contracts.md](../design/shared-contracts.md#4-ports-between-modules)).
 
 ## 1. Run the automatic evaluation
 
@@ -16,10 +16,10 @@ sequenceDiagram
     participant ACC as AssessmentAccess
     participant S as AssessmentService
     participant ER as EvaluationRunner
-    participant SF as SupplierFactsProvider<br/>(document module, planned)
-    participant CV as CriteriaVersionProvider<br/>(criteria module, planned)
+    participant SF as SupplierFactsProvider<br/>(document module: DocumentSupplierFacts)
+    participant CV as CriteriaVersionProvider<br/>(criteria module: CriteriaVersionProviderImpl)
     participant RC as RequirementChecker
-    participant CAT as RuleCatalog «Singleton»<br/>(planned)
+    participant CAT as RuleCatalog «Singleton»
     participant CR as ConcreteCreator «Creator»
     participant E as Evaluator «Product»
     participant A as Assessment
