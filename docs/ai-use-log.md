@@ -196,6 +196,24 @@ The AI could read the code and run the tests in Docker; it did not commit or pus
 
 **Decisions made by people, not by the AI:** the module design choices above (ports, the issue #12 rule, which patterns to add), what to post in reviews, and what to merge.
 
+### Important prompts
+
+The prompts were written in Turkish in Claude Code. The conversations were too long to capture in the terminal,
+so each image is rendered from the Claude Code session log: the prompt exactly as typed and the start of
+the answer. The images are in [`ai-screenshots/dogukan/`](ai-screenshots/dogukan/); they were made with
+[`render_prompts.py`](ai-screenshots/render_prompts.py).
+
+| # | Date | Prompt (original) | Meaning | Screenshot |
+|---|---|---|---|---|
+| 1 | 07/12/2026 | "şöyle bi şey var biz daha gördüğümüz konular şunlar: … bunları gördük biz sadece ve hoca bu projeyi verdi" (with the course topic list) | These are the topics we have covered so far; fit the guide to them | `01-course-patterns.png` |
+| 2 | 07/12/2026 | "bu 5 kişil paylaşımı eşit bir şekilde yapmamız gerekiyor. en azından 4 kişinin işleri eşit yükte olması lazım" | The five-person split must be fair; at least four members need an equal load | `02-equal-split.png` |
+| 3 | 13/12/2026 | "ui da hala türkçe olan yerler var. tüm app ingilizce olmalı" (with a screenshot) | There is still Turkish in the UI; the whole app must be English | `03-english-ui.png` |
+| 4 | 13/12/2026 | "yaman bi issue açmış beni de ilgilendiriyo sanırım bi bakalım ona" | Yaman opened an issue that concerns me; let us look at it (#12) | `04-issue-12.png` |
+| 5 | 14/12/2026 | "pr 18 e bakar mısın bi reiview istemiş yaman benden" | Yaman asked me to review #18; look at it | `05-review-pr18.png` |
+| 6 | 17/12/2026 | "şimdi biz facade decorator ve strategy design patternleride işledik projede değişiklik yapmamız gerekir mi" | We covered Facade, Decorator and Strategy; should the project change? | `06-patterns.png` |
+| 7 | 17/12/2026 | "ali duman pr 27 de benim incelememi istemiş bi bakar mısın" | Ali asked for my review on #27; look at it | `07-review-pr27.png` |
+| 8 | 18/12/2026 | "şuanda açık olan prları hangi sırayla merge etmem lazım" | In what order should I merge the open PRs? | `08-merge-order.png` |
+
 ## Other members
 
 Each member adds their own section in the same form.
