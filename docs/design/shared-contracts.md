@@ -149,15 +149,15 @@ A **port** is an interface owned by the module that *uses* it and implemented by
 
 | Port | Methods | Used by | Implemented by | Status |
 |---|---|---|---|---|
-| `assessment.port.CriteriaVersionProvider` | `List<RequirementSpec> requirementsOf(long versionId)`: criteria of a published version, in display order; `long ownerOrganizationOf(long versionId)`: the buyer organization that owns it; `VersionLabel labelOf(long versionId)`: set name and version number, which screens show instead of the id. All three also work for older versions and for versions of an archived set. `boolean isAvailableForNewApplication(long versionId)`: published, latest published version of its set, and the set is not archived. All three throw `IllegalArgumentException` for an unknown version | assessment, search | criteria (Yaman) | ✅ port · 🔄 `isAvailableForNewApplication` (#12) · 📝 impl |
+| `assessment.port.CriteriaVersionProvider` | `List<RequirementSpec> requirementsOf(long versionId)`: criteria of a published version, in display order; `long ownerOrganizationOf(long versionId)`: the buyer organization that owns it; `VersionLabel labelOf(long versionId)`: set name and version number, which screens show instead of the id. All three also work for older versions and for versions of an archived set. `boolean isAvailableForNewApplication(long versionId)`: published, latest published version of its set, and the set is not archived. All three throw `IllegalArgumentException` for an unknown version | assessment, search | criteria (Yaman) | ✅ port · ✅ impl (`CriteriaVersionProviderImpl`, #14/#18; `labelOf` #42) |
 | `assessment.port.RequirementChecker` | `RequirementResult check(RequirementSpec, EvaluationContext)`. Real implementation: `RuleCatalog.getInstance().creatorFor(spec.ruleType()).check(spec, ctx)` | assessment, search | Yaman (with `RuleCatalog`) | ✅ port · ✅ impl (`RequirementCheckerImpl`, #18) |
 | `evaluation.policy.DecisionPolicy` | section 2.7 | assessment | Ali (`StrictDecisionPolicy`) | ✅ port · ✅ impl · ✅ bean (`DecisionPolicyConfig`) |
 | `assessment.port.SupplierFactsProvider` | `SupplierFacts factsOf(long supplierId)` → current documents as `DocumentSnapshot(documentId, typeCode, issueDate, expiryDate, sha256)` + experience years (`Integer`, `null` if unknown). Current = newest upload of each type, expired ones included; experience = this year − `organizations.founded_year` | assessment, search | document (`DocumentSupplierFacts`) + organization (`SupplierExperience`), both by Tunahan | ✅ port · ✅ impl (#30) |
-| `search.port.SupplierDirectory` | `List<SupplierProfile> allSuppliers()`, `Optional<SupplierProfile> find(long id)`; `SupplierProfile(id, name, sector, city)` | search | organization (`OrganizationSupplierDirectory`: every SUPPLIER organization, by name) | ✅ port · 🔄 impl `feature/supplier-directory` |
+| `search.port.SupplierDirectory` | `List<SupplierProfile> allSuppliers()`, `Optional<SupplierProfile> find(long id)`; `SupplierProfile(id, name, sector, city)` | search | organization (`OrganizationSupplierDirectory`: every SUPPLIER organization, by name) | ✅ port · ✅ impl (#35) |
 | `assessment.port.AssessmentNotifier` | `decided(a)`, `changesRequested(a)`, `suspended(a)`. **Must not throw**: it runs inside the assessment's transaction, and an exception would roll back the reviewer's decision. The implementation only publishes an event and sends after the commit | assessment | notification (Tunahan) | ✅ port · ✅ impl (#24) |
 | `document.port.EvaluatedDocuments` | `boolean usedBy(long buyerOrganizationId, long supplierId, long documentId)`: the document is in the snapshot of an assessment between them; decides which files the buyer side may open (10.5) | document (`DocumentAccess`) | assessment (`AssessmentEvaluatedDocuments`) | ✅ port · ✅ impl |
 | `notification.port.RecipientDirectory` | `List<Recipient> usersOf(long organizationId)` → `Recipient(userId, email)` of the enabled users of a company | notification | organization (`OrganizationRecipients`, written by Tunahan) | ✅ port (#24) · ✅ impl (#29) |
-| `shared.security.CurrentUserProvider` | section 3 | every controller | auth (Berivan) | ✅ port · 🔄 impl `auth.JwtCurrentUserProvider` (branch `berivan-1`) |
+| `shared.security.CurrentUserProvider` | section 3 | every controller | auth (Berivan) | ✅ port · ✅ impl `auth.JwtCurrentUserProvider` (#22) |
 
 **Calls into the assessment module** (Tunahan's expiry job):
 - `AssessmentService.qualifiedOf(supplierId)`: the assessments to check.
@@ -166,12 +166,12 @@ A **port** is an interface owned by the module that *uses* it and implemented by
 
 ### Development profile
 
-`SPRING_PROFILES_ACTIVE=dev` loads `com.localready.dev` instead of the placeholders:
+`SPRING_PROFILES_ACTIVE=dev` loads `com.localready.dev`:
 - demo data in place of the real supplier facts, supplier directory and notification recipients (the demo companies are not in the database),
 - the demo criteria set of buyer 30, created and published at startup through the real `CriteriaService` (`DevCriteriaSeed`; skipped if the buyer already has a set),
 - login through an `X-Dev-User: ROLE:userId:orgId` header.
 
-**Never enable it outside development.** Delete the package when every port has a real implementation. 🔄 #8
+**Never enable it outside development.** Every port has a real implementation now; the package is kept only for the demo.
 
 ---
 
@@ -237,7 +237,7 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 | `InvalidUploadException` | 400 | shared (it extends `IllegalArgumentException`) | ✅ |
 | `MaxUploadSizeExceededException` | 400 (not Spring's default 413) | document | ✅ |
 | `DocumentNotFoundException` | 404 | document | ✅ |
-| `EmailAlreadyUsedException` (register, add reviewer) | 409 | organization (`OrganizationExceptionHandler`) | 🔄 `berivan-1` |
+| `EmailAlreadyUsedException` (register, add reviewer) | 409 | organization (`OrganizationExceptionHandler`) | ✅ (#22) |
 | Not found in other modules | 404 | each module, e.g. `CriteriaVersionNotFoundException` | 📝 |
 
 ---
@@ -248,7 +248,7 @@ Controllers contain no try/catch. Request and response bodies are DTOs (records)
 
 | File | Owner | Status |
 |---|---|---|
-| `V2__organization.sql` | Berivan | 🔄 branch `berivan-1` |
+| `V2__organization.sql` | Berivan | ✅ (#22) |
 | `V3__document.sql` | Tunahan | ✅ |
 | `V4__criteria.sql` | Yaman | 📝 |
 | `V5__assessment.sql`, `V6__assessment_buyer.sql` | Doğukan | ✅ |
@@ -288,7 +288,7 @@ Rules:
 |---|---|---|
 | `GET /api/assessments`, `GET /api/assessments/{id}` | scoped by role | ✅ |
 | `GET /api/assessments/{id}/history` | buyer side | ✅ |
-| `POST /api/assessments` `{criteriaVersionId}`, `/{id}/submit`, `/resubmit`, `/reopen` | supplier (own) | ✅ · apply: unknown version 400, version not open 409 (🔄 #12) |
+| `POST /api/assessments` `{criteriaVersionId}`, `/{id}/submit`, `/resubmit`, `/reopen` | supplier (own) | ✅ · apply: unknown version 400, version not open 409 (#12) |
 | `GET /api/criteria-sets?open=true`: open criteria sets with their latest published version id, for the apply screen | supplier | ✅ |
 | `GET /api/criteria-sets` and the rest of the criteria API | buyer (own sets) | ✅ |
 | `POST /api/assessments/{id}/start-review`, `/evaluate`, `/criteria/{requirementId}/override`, `/request-changes`, `/decide` | reviewer (own buyer org) | ✅ |
@@ -296,9 +296,9 @@ Rules:
 | `GET /api/suppliers/search?name&sector&city&documentType*&status*` | buyer, reviewer, admin | ✅ |
 | `POST /api/suppliers/compare` `{criteriaVersionId, supplierIds[2..5]}` | buyer side, own criteria | ✅ |
 | `POST /api/documents` (multipart: `file`, `typeCode`, `issueDate`, optional `expiryDate`), `GET /api/documents` | supplier (own) | ✅ |
-| `GET /api/documents/{id}`, `GET /api/documents/{id}/file` | supplier (own), admin; buyer and reviewer: documents used in an evaluation of their own company (10.5) | 🔄 `feature/reviewer-document-access` |
+| `GET /api/documents/{id}`, `GET /api/documents/{id}/file` | supplier (own), admin; buyer and reviewer: documents used in an evaluation of their own company (10.5) | ✅ (#39, port #41) |
 | `GET /api/documents/types`: document type catalog | any logged-in user | ✅ |
-| `GET /api/organization/profile`, `PUT /api/organization/profile` `{name, sector, city, foundedYear, employeeCount}`: own company; `foundedYear` 1800 … this year, the source of the experience years | read: any user of the company; change: its SUPPLIER or BUYER user | 🔄 `feature/organization-profile` |
+| `GET /api/organization/profile`, `PUT /api/organization/profile` `{name, sector, city, foundedYear, employeeCount}`: own company; `foundedYear` 1800 … this year, the source of the experience years | read: any user of the company; change: its SUPPLIER or BUYER user | ✅ (#34) |
 | `GET /api/dev/users` | dev profile only | ✅ |
 
 Other modules add their endpoints here when they merge.
