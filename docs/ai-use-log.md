@@ -214,6 +214,96 @@ the answer. The images are in [`ai-screenshots/dogukan/`](ai-screenshots/dogukan
 | 7 | 17/12/2026 | "ali duman pr 27 de benim incelememi istemiş bi bakar mısın" | Ali asked for my review on #27; look at it | `07-review-pr27.png` |
 | 8 | 18/12/2026 | "şuanda açık olan prları hangi sırayla merge etmem lazım" | In what order should I merge the open PRs? | `08-merge-order.png` |
 
-## Other members
+## Yaman Cengiz (criteria management, Singleton, class diagrams)
 
-Each member adds their own section in the same form.
+**Tool:** ChatGPT (OpenAI), primarily in the web project conversation. The assistant helped plan,
+draft and revise source code and tests, interpret errors, and prepare documentation from the
+project guide, shared contracts, source archives and terminal outputs. Yaman reviewed decisions,
+applied changes, ran the application and tests on Windows, and handled Git and GitHub operations.
+The historical Stage 7–11 design notes record ChatGPT (GPT-6.2) for the 13/12/2026 work; the exact model/version for other historical sessions was not independently verified. Where
+the ChatGPT export supplies a model identifier it is recorded in the
+[evidence index](ai-screenshots/yaman/evidence-index.md). Do not infer a historical version from the
+currently selected model.
+
+### What was done with the AI
+
+| Date | Work | What the AI did | What Yaman did / how it was checked |
+|---|---|---|---|
+| 11–13/12/2026 | Project planning, shared interfaces and initial class diagrams | Explained the project guide, proposed a staged roadmap, drafted UML and described the criteria module's responsibilities and boundaries | Reviewed the module split, discussed shared contracts with the team, checked the existing repository and committed the diagrams |
+| 13/12/2026 | Criteria schema and domain (V4 migration, criteria set, version, requirement) | Drafted the migration, domain types, repositories, service and tests; helped design JSONB rule parameters, order and copy-as-draft behavior | Reviewed the choices, created commits, and ran the backend locally against PostgreSQL |
+| 13–14/12/2026 | Issue #12 / version eligibility | Helped formulate an English issue and reason about archival and historical version access | Agreed with Doğukan that the latest published version of an active set is the only version open to a new application, while existing assessments retain access; assessment-side PR #14 and documentation PR #15 recorded the agreement |
+| 13–14/12/2026 | Criteria lifecycle, RuleCatalog and integration (PR #18) | Drafted Java classes, validation, tests, JDK-only Singleton and implementation of assessment ports; helped interpret compilation and dev-profile errors and adjust integration | Applied and reviewed the files; ran Maven and supplied exception traces; committed and pushed corrections; Ali and Doğukan reviewed the PR and reported 198 passing tests |
+| During PR #18 review | Buyer criteria REST API and developer demo | Helped revise the service/controller, parameter validation, placeholder wiring and documentation in response to teammate review | Applied review feedback and coordinated the demo-data integration; Ali later implemented the buyer criteria UI in PR #36 |
+| 20–21/12/2026 | Singleton tests (PR #40 and cleanup) | Helped prepare the TC-07/08/09 tests and 100-thread synchronization; advised checking enum coverage and creator reuse | Ran the test suite, committed and pushed the changes; reviewed the actual final Java test with test labels and repeated-lookup identity check |
+| 21/12/2026 | Criteria lifecycle and authorization/validation exercise (Stage 16.4–16.6) | Provided test scenarios, API/PowerShell test script, expected status codes, and interpretation | Ran the buyer/supplier authorization and invalid-input cases: 21 API checks passed, 0 failed, 0 skipped |
+| 21/12/2026 | Assessment integration (Stage 16.7) | Helped design two criteria versions and the demonstration, interpreted the result and SQL outputs, identified the distinction between version ID and version number | Used the application as buyer, supplier and reviewer; uploaded demo evidence; queried PostgreSQL. Assessment on v1 was QUALIFIED; assessment on v2 was NOT_QUALIFIED; old result and document snapshots remained stored. Doğukan fixed the label display (#42) |
+| 21/12/2026 | Final regression and cleanup (Stage 16.8) | Helped interpret Maven, frontend build and lint output, and suggested a creator-identity assertion | Ran 307 backend tests (0 failures/errors/skips), frontend production build, lint (0 warnings/errors), and pushed commit b4b5fdc |
+| 21–22/12/2026 | Final documentation and AI-use evidence (Stage 17) | Drafted a personal contribution/oral-exam guide, this log, and the evidence renderer; compared the repo archive with the earlier documentation | Supplied the current main archive (08573e5); review of the resulting documentation remains required before submission |
+
+The 307 tests are Yaman's earlier recorded local regression, not the final team report total.
+The repository's generated report records 326 passing test runs on commit 2d4fc36, including TC-07,
+TC-08, TC-09, TC-14 and TC-18. The final archive confirms the test code and report; the AI did not
+independently execute the final suite for this log.
+
+### Important prompts
+
+The following are excerpts from actual messages in the LocalReady ChatGPT conversation.
+The English and Turkish wording, including typos, is preserved. Approximate dates reflect the
+development stages; exact times and model identifiers should come from the exported messages.
+The PNGs are **renderings, not captures of the live ChatGPT interface**. The initial cards other than #9 contain the original user prompt and a separately labeled, documented project
+outcome because the matching historical assistant replies were not available. Card #9
+includes a verbatim excerpt of the visible assistant response. The
+[evidence index](ai-screenshots/yaman/evidence-index.md) records the status of each image. The
+[renderer](ai-screenshots/render_chatgpt_prompts.py) can replace the initial cards with actual
+prompt/reply excerpts from a local ChatGPT export, without uploading the full export. Review the
+generated images for accuracy and private information. If the course requires actual screenshots
+rather than renderings, capture the original chat messages separately.
+
+| # | Date | Prompt (original excerpt) | Purpose | Evidence |
+|---|---|---|---|---|
+| 1 | 13/12/2026 (approx.) | "chat, i don't know my friend exact classes. so their databases too. is it a problem for producing my own database, classes, uml diagrams etc. of course we will fallow the contracts" | Clarify independent design and common contracts | [01-shared-contracts.png](ai-screenshots/yaman/01-shared-contracts.png) |
+| 2 | 13/12/2026 (approx.) | "give me it as an issue (is it right thing to do this way?). message should be in english." | Coordinate cross-module criteria eligibility (#12) | [02-eligibility-issue.png](ai-screenshots/yaman/02-eligibility-issue.png) |
+| 3 | 14/12/2026 (approx.) | "chat if i tell you which files has changed and which files create problem message in vs code, will this help you?" | Diagnose integration failures | [03-integration-debug.png](ai-screenshots/yaman/03-integration-debug.png) |
+| 4 | 14/12/2026 (approx.) | "for commit we should look at the github. i have commit somthing before you. we should remove wronf commit if there any" | Inspect history before deciding how to fix PR #18 | [04-git-review.png](ai-screenshots/yaman/04-git-review.png) |
+| 5 | 20–21/12/2026 | "also ali send me this message from whatsapp. the message: Yaman: RuleCatalog testlerinin (TC-07, 08, 09) etiketleri ve 100 thread'li test. kanka bunlari halletsene bugun" | Add required Singleton test coverage | [05-singleton-tests.png](ai-screenshots/yaman/05-singleton-tests.png) |
+| 6 | 21/12/2026 | "Next: Stage 16.6 — Authorization and Validation Testing. my teammates have merged some PRs" | Execute authorization and input/business-rule checks | [06-api-validation.png](ai-screenshots/yaman/06-api-validation.png) |
+| 7 | 21/12/2026 | "Next: Stage 16.7 — Assessment Integration" | Verify real assessment and historical version behavior | [07-assessment-integration.png](ai-screenshots/yaman/07-assessment-integration.png) |
+| 8 | 21/12/2026 | "Stage 16.8 — Final Test Results and Fixes." | Regression test and cleanup | [08-final-tests.png](ai-screenshots/yaman/08-final-tests.png) |
+| 9 | 21/12/2026 | "ok chat now you we can start Stage 17 — Final Documentation and Presentation" | Prepare contribution documentation and oral defense | [09-final-documentation.png](ai-screenshots/yaman/09-final-documentation.png) |
+| 10 | 13/12/2026 | "ok stage 8" | Generate criteria persistence design and migration | [10-criteria-schema.png](ai-screenshots/yaman/10-criteria-schema.png) |
+| 11 | 13/12/2026 | "ok, now stage 10" | Implement version lifecycle and immutability | [11-version-lifecycle.png](ai-screenshots/yaman/11-version-lifecycle.png) |
+| 12 | 13/12/2026 | "ok, stage 11" | Implement RuleCatalog and integration ports | [12-rule-catalog.png](ai-screenshots/yaman/12-rule-catalog.png) |
+
+### How the AI helped
+
+- It organized the project into manageable stages and helped write substantial portions of the
+  criteria domain, persistence, versioning, REST API, RuleCatalog and tests.
+- It explained the interface contracts and helped formulate the version-eligibility discussion.
+- It interpreted Spring application-context errors, test results, Git diffs and PR reviews.
+- It suggested tests for Singleton concurrency and criteria immutability, and prepared a script for
+  HTTP authorization, validation and business-rule tests.
+- It helped interpret live application and PostgreSQL results to verify that published criteria
+  versions and historical assessment snapshots remained stable.
+- It helped draft design documentation, procedural guides and oral-exam material.
+
+### Limitations we met
+
+- **Out-of-date repository context.** The assistant did not continuously have access to the live
+  repository. Some earlier frontend instructions did not match the actual UI; Yaman supplied
+  screenshots, terminal output and current source archives to correct them.
+- **Generated code may fail.** During PR #18, the dev-profile Spring test initially failed because
+  no CriteriaVersionProvider bean was available. The root cause was identified from Surefire's
+  exception chain; integration wiring was corrected and teammates reviewed the result.
+- **Incomplete requirements or overconfidence.** The assistant initially suggested administrator
+  credentials that were not valid for the local configuration. Yaman inspected application.yml and
+  the bootstrap behavior instead of assuming a seeded administrator existed.
+- **Verification boundary.** Suggested commands and AI-written tests were not treated as evidence
+  of execution until Yaman ran them or the team supplied test/CI results. The application and
+  database checks are local demo evidence, not a production security certification.
+- **Privacy and security.** Passwords, tokens, confidential data, and the full account export
+  should not be committed. The selected excerpts are reviewed before publishing.
+- **Over-dependence and accountability.** AI assistance was substantial, not just formatting;
+  Yaman remains responsible for understanding the source and explaining the design and tests.
+  The course instructions require disclosure and verification, and Yaman reported instructor
+  permission for AI use; the scope of that permission should be confirmed against the written
+  instructions rather than assumed.
