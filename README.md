@@ -49,6 +49,16 @@ Nobody is registered in a new database except the admin. To see the whole flow:
 
 Admin account: `admin@localready.local` / `localready-admin-demo` (for the demo only; see [Configuration](#configuration)).
 
+### Demo data (normal profile)
+
+With the application running, one command fills it with a buyer, a reviewer, three suppliers, their documents and applications (needs Node 24):
+
+```bash
+node scripts/seed-demo.mjs
+```
+
+It prints the accounts and their password. Two applications are already decided; the one of Yıldız Kaynak is submitted and waits for a live review. The script uses the REST API and stops if the data is already there. For demos only.
+
 ### Demo data (dev profile)
 
 The `dev` profile skips registration: it loads demo companies and a criteria set, and a *Demo user* menu switches between roles. Never use it outside development, because anyone can act as any user.
