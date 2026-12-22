@@ -49,6 +49,28 @@ Nobody is registered in a new database except the admin. To see the whole flow:
 
 Admin account: `admin@localready.local` / `localready-admin-demo` (for the demo only; see [Configuration](#configuration)).
 
+### Demo data (normal profile)
+
+With the application running, one command fills it with two buyers and their reviewers, three suppliers, their documents and applications (needs Node 24):
+
+```bash
+node scripts/seed-demo.mjs
+```
+
+Every demo account has the password `localready-demo-2026`:
+
+| Role | Company | E-mail | State after the script |
+|---|---|---|---|
+| Buyer | Anadolu Makina | `buyer@anadolu.example` | *Welding subcontractor qualification* is published |
+| Reviewer | Anadolu Makina | `reviewer@anadolu.example` | One application waits for review |
+| Buyer | Marmara Otomotiv | `buyer@marmara.example` | *Painting subcontractor qualification* is published |
+| Reviewer | Marmara Otomotiv | `reviewer@marmara.example` | No applications yet, so a supplier can apply live |
+| Supplier | Yıldız Kaynak Atölyesi | `info@yildiz.example` | Applied to Anadolu Makina, submitted; ISO 45001 is missing |
+| Supplier | Demir Metal San. | `info@demir.example` | Not qualified at Anadolu Makina: ISO 45001 has expired |
+| Supplier | Cam Boya Ltd. | `info@cam.example` | Not qualified at Anadolu Makina: ISO 9001 ends too soon, too little experience |
+
+The admin account is the one under [First steps](#first-steps). The script uses the REST API and adds only what is missing. For demos only: never run it on a real installation, because the password is public.
+
 ### Demo data (dev profile)
 
 The `dev` profile skips registration: it loads demo companies and a criteria set, and a *Demo user* menu switches between roles. Never use it outside development, because anyone can act as any user.
